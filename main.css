@@ -1739,3 +1739,7 @@ form[hidden] {
     font-size: 0.9rem;
   }
 }
+
+/* Skills pass 2026-12-30: anti-slop, design taste, UI UX pro max */
+:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
