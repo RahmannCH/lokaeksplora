@@ -78,6 +78,7 @@ export function toast(s) {
   clock = setTimeout(() => (el.textContent = ''), 3700)
 }
 export function modal(t, content) {
+  dialog.dataset.openedAt = location.hash
   if (!dialog.open) opener = document.activeElement
   dialog.innerHTML =
     '<div class="bar modalbar"><h2 id="modalTitle" tabindex="-1">' +

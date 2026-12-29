@@ -1,24 +1,29 @@
 # Loka Eksplora 2027
 
-Portal publik HIMAKOM FMIPA Universitas Lambung Mangkurat. Website statis berbasis modul JavaScript. Kalender dan direktori memakai salinan data perencanaan. Formulir aspirasi dan OPREC hanya simulasi. Tidak ada koneksi basis data atau sinkronisasi otomatis.
+Portal publik HIMAKOM FMIPA Universitas Lambung Mangkurat. Kalender dan direktori memakai salinan data perencanaan. Pada build publik, aspirasi dan OPREC tetap simulasi. Mode lokal menyediakan PostgreSQL sementara dan panel pengurus untuk uji coba.
 
 ![Beranda](test-results/visual/beranda-1440.png)
 
 ## Jalankan dan uji
 
-Gunakan Node.js 20 atau lebih baru. Tes browser memerlukan Python 3 dan Playwright. Perintah terpisah untuk PowerShell 5.1 di bawah belum dijalankan di Windows.
+Gunakan Node.js 22 atau 24. Tes browser memerlukan Python 3 dan Playwright. Perintah terpisah untuk PowerShell 5.1 di bawah belum dijalankan di Windows.
 
 ```powershell
+npm ci
 python -m pip install playwright
 python -m playwright install chromium
 npm run validate
 npm run test:unit
 npm run build
 npm run test
-python -m http.server 8080 --bind 127.0.0.1 --directory dist
+npm run dev
 ```
 
-Buka http://127.0.0.1:8080. Gunakan CHROMIUM_PATH hanya bila perlu menentukan lokasi executable sendiri. Vercel membaca vercel.json dan membangun dist. Pratinjau masih noindex. Tidak ada deployment yang dijalankan dalam audit.
+Buka http://127.0.0.1:4173 dan http://127.0.0.1:4173/admin. Pilih kunci peran sementara dari terminal. Pakai data contoh saja. Hentikan server ini dengan Ctrl+C pada terminalnya. Seluruh data uji hilang saat proses berhenti. Gunakan CHROMIUM_PATH bila perlu menentukan lokasi executable sendiri.
+
+Untuk meninjau build publik saja, jalankan `python -m http.server 8080 --bind 127.0.0.1 --directory dist` setelah build. Vercel menggunakan dist dan endpoint baca api/portal.js. Server uji, panel lokal dan SQL tidak masuk dist. Pratinjau masih noindex.
+
+[Audit 04](docs/audit_v4_2026-12-30_backend-lokal.md) dan [kontrak API lokal](docs/revisi_v4_2026-12-30_kontrak-api.md). Skema SQL baru ditujukan untuk database uji kosong. Jangan menerapkannya langsung ke instance aktif.
 
 ## Isi dan pemeliharaan
 

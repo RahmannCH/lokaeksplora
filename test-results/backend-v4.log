@@ -1,0 +1,40 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node scripts/test.mjs
+
+Valid: 49 proker, 7 departemen, 5 OPREC Rekrutmen, 3 alternatif MUKER.
+✔ Snapshot lokal dan API baca menyajikan data publik yang sama (2767.592534ms)
+✔ Sesi, pemeriksaan origin dan logout berlaku pada server (20.642193ms)
+✔ Kolom, unit tujuan dan contoh berisi kontak ditolak (11.953358ms)
+✔ RLS unit, isolasi OPREC, kiriman ganda, alur status dan log minimal (57.523935ms)
+✔ Redaksi membuat draf, pusat menayangkan dan mengarsipkan (40.034663ms)
+✔ Kalender, status publik dan HTML sederhana mengikuti transaksi (36.55525ms)
+✔ Pembatasan pengiriman lokal (24.690081ms)
+✔ WITA mengubah tanggal pada 16:00 UTC (26.992946ms)
+✔ Semua MUKER dan OPREC tetap terhubung (1.411468ms)
+✔ Status dan publikasi (0.518111ms)
+✔ Warna custom valid mengalahkan kategori (0.237027ms)
+✔ Empat aturan bentrok dan batas inklusif (2.126937ms)
+✔ Ekspor iCalendar tetap eksklusif pada akhir dan menolak opsi/batal (49.090733ms)
+✔ Kontrak publik menolak status asing, flag teks, data internal dan penanggung jawab personal (2.028798ms)
+✔ Status program mengikuti agenda yang benar-benar terlihat (0.73619ms)
+✔ Filter tanggal memisahkan opsi dan jadwal yang ditunda (14.433276ms)
+✔ Rentang berbagi hari terakhir terdeteksi, esok tidak (37.654256ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3316.486697
+Build publik: hanya daftar file yang diizinkan.
+Pemeriksaan pola publik: 57 file teks; arsip lisensi dan riwayat Git bukan bagian dari pemeriksaan.
+E2E Chromium: 1440, 390, 320; kalender, galeri, struktur, kontak, horizontal overflow.
+light 45 tampilan dan menu ponsel diperiksa
+light program, favorit, tanggal, ICS, organisasi, formulir, pencarian dan galeri lulus
+dark 45 tampilan dan menu ponsel diperiksa
+dark program, favorit, tanggal, ICS, organisasi, formulir, pencarian dan galeri lulus
+Fallback tanpa JavaScript serta gangguan pemuatan data lulus.
+E2E lokal lulus. OPREC, aspirasi, dua peran, moderasi kabar, kalender, riwayat, logout dan panel responsif.

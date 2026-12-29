@@ -5,8 +5,9 @@ const run = (command, args) => {
   if (p.status !== 0) process.exit(p.status || 1)
 }
 run(process.execPath, ['scripts/validate-data.mjs'])
-run(process.execPath, ['--test', 'tests/logic.test.mjs'])
+run(process.execPath, ['--test', 'tests/logic.test.mjs', 'tests/backend.test.mjs'])
 run(process.execPath, ['scripts/build.mjs'])
 run(process.execPath, ['scripts/check-public.mjs'])
 run(process.env.PYTHON || 'python', ['tests/e2e.spec.py'])
 run(process.env.PYTHON || 'python', ['tests/journeys.py'])
+run(process.env.PYTHON || 'python', ['tests/admin.py'])

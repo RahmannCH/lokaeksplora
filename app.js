@@ -34,9 +34,12 @@ import {
 import { events as rawEvents } from './events.js'
 import { departments as deps } from './departments.js'
 import { programs } from './programs.js'
-import { workspace, workAction, posts, workChange } from './work.js'
-const events = publicSchedule(rawEvents)
-const progs = programs.map((p) => ({ ...p, status: programSchedule(p, events) }))
+import { workspace, workAction, workChange, local, sendExample, readPortal } from './work.js'
+let catalog = local ? await readPortal() : null
+const posts = () => catalog?.news || []
+let events = publicSchedule(catalog?.events ?? rawEvents)
+const programIndex = () => programs.map((p) => ({ ...p, status: programSchedule(p, events) }))
+let progs = programIndex()
 const icons = ['handshake', 'users', 'trophy', 'hand-heart', 'megaphone', 'party-popper', 'code-xml']
 const units = [...new Set(progs.map((p) => p.unit))]
 const faq = [
@@ -54,7 +57,9 @@ const faq = [
   ],
   [
     'Dapatkah saya mengirim aspirasi secara anonim?',
-    'Kolom nama bisa dikosongkan saat simulasi. Pesan tidak dikirim atau disimpan. Kebijakan penerimaan aspirasi resmi masih menunggu keputusan.',
+    local
+      ? 'Nama samaran boleh kosong. Contoh yang dikirim tersimpan sementara di server lokal.'
+      : 'Kolom nama bisa dikosongkan saat simulasi. Pesan tidak dikirim atau disimpan. Kebijakan penerimaan aspirasi resmi masih menunggu keputusan.',
   ],
   [
     'Di mana kontak dan alamat sekretariat?',
@@ -602,7 +607,11 @@ function help() {
     '<div class="split"><div>' +
     faq.map(([q, a]) => fold(q, esc(a))).join('') +
     fold('Apa kepanjangan PDH dan KTA?', 'PDH: Pakaian Dinas Harian. KTA: Kartu Tanda Anggota.') +
-    '</div><aside class="card"><h2>Ruang aspirasi</h2><p>Coba formulir dengan data contoh. Pesan tidak dikirim atau disimpan.</p>' +
+    '</div><aside class="card"><h2>Ruang aspirasi</h2><p>' +
+    (local
+      ? 'Kirim contoh ke panel uji lokal. Semua data hilang saat server berhenti.'
+      : 'Coba formulir dengan data contoh. Pesan tidak dikirim atau disimpan.') +
+    '</p>' +
     link('aspirasi', 'Coba formulir', 'messages-square', 'btn') +
     '<h2 class="space">Kontak resmi</h2>' +
     contacts +
@@ -775,7 +784,11 @@ function simulate(type) {
     '<form id="simulate" data-type="' +
       type +
       '">' +
-      note('Belum terhubung ke pengurus. Gunakan data contoh. Isian akan hilang saat dialog ditutup.') +
+      note(
+        local
+          ? 'Hanya untuk pengujian lokal. Gunakan nama samaran dan teks contoh tanpa kontak pribadi. Kiriman dapat dibaca lewat panel uji sampai server berhenti.'
+          : 'Belum terhubung ke pengurus. Gunakan data contoh. Isian akan hilang saat dialog ditutup.',
+      ) +
       '<label>Nama samaran ' +
       (op ? '' : '(opsional)') +
       '<input name="nick" maxlength="40" ' +
@@ -831,7 +844,7 @@ function article(n) {
     '<div class="inside">' +
       esc(p.desc) +
       '</div>' +
-      note('Simulasi lokal. Tautan ini hanya berfungsi pada browser yang sama.') +
+      note('Kabar uji di server lokal. Tautan berlaku sampai server berhenti.') +
       '<div class="actions">' +
       (n ? btn('news:' + (n - 1), 'Sebelumnya', '', 'btn alt') : '') +
       (n + 1 < list.length ? btn('news:' + (n + 1), 'Berikutnya', '', 'btn alt') : '') +
@@ -1017,6 +1030,35 @@ document.addEventListener('click', async (e) => {
       simulate(v)
       break
     case 'done':
+      if (local) {
+        const form = $('#simulate')
+        if (!form || b.disabled) return
+        const id = (form.dataset.requestId ||= crypto.randomUUID())
+        const revise = $('#revise')
+        b.disabled = revise.disabled = true
+        b.textContent = 'Mengirim contoh…'
+        try {
+          const result = await sendExample({
+            ...Object.fromEntries(new FormData(form)),
+            id,
+            kind: form.dataset.type,
+          })
+          if (form.isConnected)
+            modal(
+              'Contoh tersimpan di panel lokal',
+              note(
+                'Nomor uji ' + esc(result.id.slice(0, 8)) + '. Kiriman akan hilang saat server berhenti.',
+              ) + btn('close', 'Tutup'),
+            )
+        } catch (err) {
+          if (form.isConnected) {
+            b.disabled = revise.disabled = false
+            b.textContent = 'Kirim contoh ke panel lokal'
+            toast(err.message || 'Contoh gagal dikirim. Coba lagi.')
+          }
+        }
+        break
+      }
       modal(
         'Simulasi selesai',
         '<div class="stack">' +
@@ -1055,7 +1097,7 @@ document.addEventListener('submit', (e) => {
       '<p>' +
       esc(d.msg) +
       '</p><div class="actions"><button id="revise" class="btn alt">Ubah isian</button>' +
-      btn('done', 'Selesaikan simulasi') +
+      btn('done', local ? 'Kirim contoh ke panel lokal' : 'Selesaikan simulasi') +
       '</div></div>',
   )
   $('#revise').onclick = () => {
@@ -1106,12 +1148,29 @@ document.addEventListener('keydown', (e) => {
   }
 })
 dialog.addEventListener('close', () => {
-  if (dialog.open) return
+  if (dialog.open || location.hash !== dialog.dataset.openedAt) return
   const match = location.hash.match(/^#(program|agenda|kabar)\/\d+$/)
   if (match) history.replaceState(null, '', '#' + match[1])
   else if (['#oprec', '#aspirasi'].includes(location.hash)) history.replaceState(null, '', '#' + page)
 })
-window.addEventListener('hashchange', draw)
+let navigation = 0
+window.addEventListener('hashchange', async () => {
+  if (!local) return draw()
+  const request = ++navigation
+  try {
+    const fresh = await readPortal()
+    if (request !== navigation) return
+    catalog = fresh
+    events = publicSchedule(fresh.events)
+    progs = programIndex()
+    draw()
+  } catch {
+    if (request !== navigation) return
+    if (dialog.open) dialog.close()
+    $('#main').innerHTML =
+      '<section class="wrap section"><h1>Server lokal tidak terhubung</h1><p>Periksa server, lalu muat ulang halaman.</p><a class="btn" href="/">Buka ulang portal</a></section>'
+  }
+})
 window.addEventListener('scroll', () => $('#header').classList.toggle('scrolled', scrollY > 8), {
   passive: true,
 })

@@ -1,0 +1,132 @@
+.mast {
+  background: #001235;
+  color: white;
+  padding: 16px 0;
+}
+.mast a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.mast a:hover {
+  color: white;
+  text-decoration: underline;
+}
+#login {
+  max-width: 460px;
+  margin: 7vh auto;
+}
+#login h1 {
+  font-size: clamp(2rem, 4vw, 2.7rem);
+}
+#credentials {
+  margin-top: 24px;
+}
+#tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+  border-bottom: 1px solid var(--line);
+}
+#tabs button {
+  min-height: 48px;
+  font-weight: 650;
+  color: var(--muted);
+  padding: 0 8px;
+  border-bottom: 3px solid transparent;
+}
+#tabs button[aria-current] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+#notice {
+  margin: 1rem 0;
+  color: var(--accent);
+  min-height: 1.5em;
+}
+#content h2 {
+  font-size: 1.6rem;
+  margin: 0 0 18px;
+}
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px 32px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 22px 0;
+}
+.entry p {
+  white-space: pre-wrap;
+  margin-top: 6px;
+}
+.entry h3 {
+  margin-top: 6px;
+}
+.entry small,
+#role {
+  color: var(--accent);
+  font-weight: 700;
+}
+#compose {
+  max-width: 680px;
+  margin: 18px 0 30px;
+}
+#compose button {
+  justify-self: start;
+}
+#content details {
+  margin-bottom: 20px;
+}
+#content .btn {
+  min-height: 44px;
+}
+.headingPanel {
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+#notice:empty {
+  margin: 0;
+  min-height: 0;
+}
+#content {
+  margin-top: 28px;
+}
+.mast :focus-visible {
+  outline-color: #f2b705;
+}
+#content .actions {
+  gap: 10px;
+}
+#content .filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.filter select {
+  width: auto;
+}
+@media (max-width: 740px) {
+  .entry {
+    grid-template-columns: 1fr;
+  }
+  .mast .brand {
+    font-size: 0.98rem;
+  }
+  .mast .bar {
+    gap: 8px;
+  }
+  #tabs {
+    gap: 4px;
+  }
+  #tabs button {
+    font-size: 0.95rem;
+  }
+  .mast a {
+    font-size: 0.9rem;
+  }
+}

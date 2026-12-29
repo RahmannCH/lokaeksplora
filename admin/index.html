@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Panel uji pengurus | Loka Eksplora 2027</title>
+    <link rel="stylesheet" href="/main.css" />
+    <link rel="stylesheet" href="/admin/panel.css" />
+    <script type="module" src="/admin/panel.js"></script>
+  </head>
+  <body>
+    <div class="mast">
+      <div class="wrap bar">
+        <a class="brand" href="/"
+          ><img width="44" height="44" src="/assets/logo.png" alt="" /><span
+            >Loka Eksplora<small>HIMAKOM 2027</small></span
+          ></a
+        ><a href="/">Buka portal</a>
+      </div>
+    </div>
+    <main class="wrap section">
+      <section id="login">
+        <h1>Masuk ke panel uji</h1>
+        <p>Gunakan kunci peran dari terminal lokal. Semua data uji dihapus saat server berhenti.</p>
+        <form id="credentials" method="post" autocomplete="off">
+          <label
+            >Kunci peran<input type="password" name="key" required autocomplete="off" maxlength="48"
+          /></label>
+          <button class="btn">Masuk</button>
+        </form>
+      </section>
+      <section id="board" hidden>
+        <div class="bar headingPanel">
+          <div>
+            <p id="role"></p>
+            <h1>Panel pengurus</h1>
+          </div>
+          <div class="actions">
+            <button class="btn alt" id="reload">Muat ulang</button
+            ><button class="btn" id="logout">Keluar</button>
+          </div>
+        </div>
+        <p>
+          Pratinjau lokal. Perubahan hanya berlaku selama server aktif. Muat ulang portal untuk melihat
+          hasilnya.
+        </p>
+        <nav id="tabs" aria-label="Bagian panel"></nav>
+      </section>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <section id="content" hidden></section>
+    </main>
+  </body>
+</html>

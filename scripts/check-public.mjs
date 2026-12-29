@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 const deny = [
   /chat\.whatsapp\.com|wa\.me\/|drive\.google\.com\/|docs\.google\.com\//i,
@@ -17,7 +17,7 @@ function scan(dir, build = false) {
       continue
     const path = join(dir, entry.name)
     if (entry.isDirectory()) scan(path, build)
-    else if (/\.(html|js|mjs|py|css|json|md|svg|txt)$/i.test(path) && !entry.name.includes('LICENSE')) {
+    else if (/\.(html|js|mjs|py|css|json|md|svg|txt|sql)$/i.test(path) && !entry.name.includes('LICENSE')) {
       const content = readFileSync(path, 'utf8')
       files++
       if (deny.some((re) => re.test(content))) throw Error('Pola sensitif pada ' + path)
@@ -30,6 +30,9 @@ function scan(dir, build = false) {
 }
 scan('.')
 scan('dist', true)
+for (const name of ['lib', 'admin', 'api', 'supabase', 'node_modules', 'tests', 'test-results', '.env']) {
+  if (existsSync(join('dist', name))) throw Error('Berkas nonpublik di build: ' + name)
+}
 console.log(
   'Pemeriksaan pola publik: ' +
     files +
