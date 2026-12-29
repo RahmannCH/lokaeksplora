@@ -53,7 +53,7 @@ export const opt = (items, val) =>
     .join('')
 export const empty = (t, p = '') =>
   '<div class="empty">' +
-  icon('inbox', 26) +
+  icon('mail', 26) +
   '<strong>' +
   esc(t) +
   '</strong><span>' +
@@ -78,7 +78,6 @@ export function toast(s) {
   clock = setTimeout(() => (el.textContent = ''), 3700)
 }
 export function modal(t, content) {
-  dialog.dataset.openedAt = location.hash
   if (!dialog.open) opener = document.activeElement
   dialog.innerHTML =
     '<div class="bar modalbar"><h2 id="modalTitle" tabindex="-1">' +
@@ -95,13 +94,7 @@ export function modal(t, content) {
 dialog.addEventListener('close', () => {
   if (!dialog.open) {
     dialog.innerHTML = ''
-    const next = opener?.isConnected
-      ? opener
-      : Array.from(document.querySelectorAll('[data-act]')).find(
-          (el) => el.dataset.act === opener?.dataset?.act,
-        )
-    if (next && next !== document.body) next.focus({ preventScroll: true })
-    else $('#main').focus({ preventScroll: true })
+    if (opener?.isConnected) opener.focus({ preventScroll: true })
   }
 })
 dialog.addEventListener('click', (e) => {
@@ -130,17 +123,15 @@ export const line = (k, v) =>
   '<div class="line"><span>' +
   esc(k) +
   '</span><strong>' +
-  esc(v || 'Menunggu konfirmasi') +
+  esc(v || 'Belum ditentukan') +
   '</strong></div>'
 export const search = (id, hint) =>
-  '<label class="control"><span>' +
-  esc(hint) +
-  '</span><span class="search">' +
+  '<label class="search">' +
   icon('search') +
   '<input type="search" id="' +
-  id +
+  esc(id) +
   '" aria-label="' +
-  hint +
+  esc(hint) +
   '" placeholder="' +
-  (id === 'find' ? 'HTC, lomba, donasi' : 'OPREC, LKMM, PSDM') +
-  '"></span></label>'
+  esc(hint) +
+  '"></label>'

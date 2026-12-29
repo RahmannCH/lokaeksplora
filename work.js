@@ -1,25 +1,4 @@
-export const local =
-  location.hostname === '127.0.0.1' && document.querySelector('meta[name="loka-local"]')?.content === '1'
-export async function readPortal() {
-  return fetch('/api/portal', { cache: 'no-store' }).then((r) => {
-    if (!r.ok) throw Error('Layanan lokal belum siap.')
-    return r.json()
-  })
-}
-export async function sendExample(data) {
-  if (!local) throw Error('Layanan lokal tidak tersedia.')
-  const r = await fetch('/api/inbox', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Loka-Local': '1' },
-    body: JSON.stringify(data),
-  })
-  const result = await r.json()
-  if (!r.ok) throw Error(result.error || 'Gagal mengirim contoh.')
-  return result
-}
-export const workChange = () => {}
-export const workAction = () => {}
-export const workspace = () =>
-  local
-    ? '<h1>Panel pengurus lokal</h1><a class="btn" href="/admin">Masuk ke panel</a>'
-    : '<h1>Portal mahasiswa</h1><p>Modul internal tidak tersedia dalam paket ini.</p><a class="btn" href="#beranda">Beranda</a>'
+export const posts=()=>[]
+export const workChange=()=>{}
+export const workAction=()=>{}
+export const workspace=()=>'<h1>Halaman tidak tersedia</h1><p>Halaman ini tidak tersedia. Kembali ke beranda untuk melihat agenda dan program 2027.</p><a class="btn" href="#beranda">Beranda</a>'

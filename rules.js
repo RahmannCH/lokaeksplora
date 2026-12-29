@@ -19,10 +19,9 @@ export const range = (e) =>
       dateStr(e.end)
 export const plusOne = (s) => new Date(Date.parse(s) + 86400000).toISOString().slice(0, 10)
 export const isPublic = (e) =>
-  e.show === true &&
-  ['Rencana', 'Ditunda', 'Terkonfirmasi', 'Berlangsung', 'Selesai'].includes(e.status) &&
-  typeof e.name === 'string' &&
-  e.name.trim().length > 0 &&
+  e.show &&
+  e.status !== 'Batal' &&
+  e.name &&
   !e.name.startsWith('[CONTOH]') &&
   validDate(e.start) &&
   validDate(e.end) &&
@@ -30,83 +29,67 @@ export const isPublic = (e) =>
 export const phase = (e, d = wita()) =>
   ['Batal', 'Ditunda'].includes(e.status)
     ? e.status
-    : e.option
-      ? 'Opsi tanggal'
-      : e.end < d
-        ? 'Lewat'
+    : e.end < d
+      ? e.option
+        ? 'Opsi lewat'
+        : 'Lewat'
+      : e.option
+        ? 'Opsi tanggal'
         : e.start > d
           ? 'Mendatang'
           : 'Berlangsung'
 export const upcoming = (events, day = wita()) =>
   events
-    .filter((e) => isPublic(e) && !e.option && e.status !== 'Ditunda' && e.end >= day)
+    .filter((e) => isPublic(e) && e.status !== 'Ditunda' && e.end >= day)
     .sort((a, b) => a.start.localeCompare(b.start))
-export const dateFilter = (e, mode) =>
-  mode === 'all' ||
-  (mode === 'pilihan' && e.option) ||
-  (mode === 'pasti' && !e.option && e.status !== 'Ditunda') ||
-  (mode === 'ditunda' && e.status === 'Ditunda')
-export function publicSchedule(records) {
-  return records
-    .filter(isPublic)
-    .map((e) => ({
-      id: e.id,
-      pid: e.pid,
-      name: e.name,
-      desc: e.desc,
-      unit: e.unit,
-      start: e.start,
-      end: e.end,
-      cat: e.cat,
-      status: e.status,
-      show: true,
-      routine: e.routine === true,
-      option: e.option === true,
-      color: eventColor(e),
-      room: e.room,
-      lead: e.unit,
-    }))
-    .sort((a, b) => a.start.localeCompare(b.start) || a.id - b.id)
-}
-export function programSchedule(p, events) {
-  const rows = events.filter((e) => e.pid === p.id && isPublic(e))
-  const current = rows.filter((e) => e.status !== 'Ditunda')
-  if (current.length) return current.every((e) => e.option) ? 'Opsi tanggal, belum pasti' : 'Sudah terjadwal'
-  if (rows.length) return 'Ditunda'
-  return p.status === 'Berjalan sepanjang 2027' ? p.status : 'Belum dijadwalkan'
-}
-// Custom color outranks category; only six-digit hex is accepted before CSS interpolation.
-export const categoryColors = {
-  Rekrutmen: '#134192',
-  'Rapat dan Sidang': '#ef8129',
-  Kaderisasi: '#1f9963',
-  'Program Kerja': '#1586d8',
-}
-export function eventColor(e) {
-  return [e.colorCustom, e.color, categoryColors[e.cat], '#697486'].find(
-    (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v),
-  )
-}
 export function conflicts(e, events) {
-  if (!validDate(e.start) || !validDate(e.end) || e.start > e.end || ['Batal', 'Ditunda'].includes(e.status))
-    return []
   return events
     .filter(
       (o) =>
         o.id !== e.id &&
-        validDate(o.start) &&
-        validDate(o.end) &&
-        o.start <= o.end &&
+        isPublic(e) &&
+        isPublic(o) &&
         e.start <= o.end &&
         e.end >= o.start &&
-        !['Batal', 'Ditunda'].includes(o.status) &&
-        !(e.option && o.option && e.pid && o.pid === e.pid) &&
-        !(e.routine && o.routine),
+        ![o, e].some((t) => ['Batal', 'Ditunda'].includes(t.status)) &&
+        !(e.pid && o.pid === e.pid),
     )
-    .map((o) => ({ o, tags: [e.routine || o.routine ? 'Boleh bersamaan' : 'Bentrok utama'] }))
+    .flatMap((o) => {
+      const tags = []
+      if (!e.routine && !o.routine)
+        tags.push(e.option || o.option ? 'Tinjau alternatif' : 'Tanggal sama, cek jam')
+      else if (Boolean(e.routine) !== Boolean(o.routine)) tags.push('Boleh bersamaan')
+      else tags.push('Rutin bersamaan, cek jam')
+      for (const [k, label] of [
+        ['room', 'Tempat'],
+        ['lead', 'Petugas'],
+        ['gear', 'Peralatan'],
+      ]) {
+        const norm = (x) =>
+          String(x || '')
+            .trim()
+            .toLowerCase()
+        if (
+          norm(e[k]) &&
+          ![
+            '',
+            'belum ditentukan',
+            'belum dikonfirmasi',
+            'lokasi menyusul',
+            'daring',
+            'online',
+            'pengurus inti loka eksplora',
+          ].includes(norm(e[k])) &&
+          norm(e[k]) === norm(o[k])
+        )
+          tags.push(label + ' sama, cek jam')
+      }
+      return tags.length ? [{ o, tags }] : []
+    })
 }
 export function ics(e) {
-  if (!isPublic(e) || e.option || e.status === 'Ditunda') throw Error('Jadwal belum pasti')
+  if (!isPublic(e) || e.option || e.status === 'Ditunda' || e.end < wita())
+    throw Error('Jadwal belum pasti')
   const clean = (s) =>
     s
       .replace(/\\/g, '\\\\')
@@ -122,7 +105,7 @@ export function ics(e) {
     'DTSTART;VALUE=DATE:' + e.start.replaceAll('-', ''),
     'DTEND;VALUE=DATE:' + plusOne(e.end).replaceAll('-', ''),
     'SUMMARY:' + clean(e.name),
-    'LOCATION:' + clean(e.room || 'Belum dikonfirmasi'),
+    'LOCATION:' + clean(e.room || 'Belum ditentukan'),
     'DESCRIPTION:Pratinjau HIMAKOM 2027. Periksa kembali jam dan tempat.',
     'STATUS:TENTATIVE',
     'END:VEVENT',
