@@ -166,7 +166,7 @@ export const programs=[
     "unit": "HR",
     "field": "Bisnis dan Kerja Sama",
     "name": "Merchandise HIMAKOM",
-    "desc": "Menyiapkan cenderamata HIMAKOM, misalnya gantungan kunci, stiker, kipas, kantong kecil, PDH, dan KTA.",
+    "desc": "Menyiapkan cenderamata HIMAKOM, misalnya gantungan kunci, stiker, kipas, kantong kecil, PDH (Pakaian Dinas Harian), dan KTA (Kartu Tanda Anggota).",
     "status": "Belum dijadwalkan",
     "when": "—"
   },

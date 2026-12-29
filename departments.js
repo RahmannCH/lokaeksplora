@@ -26,12 +26,12 @@ export const departments=[
  },
  {
   "key": "HARMONI",
-  "name": "Harmoni Keluarga",
+  "name": "Kegiatan kebersamaan dan kekeluargaan",
   "roles": "• Imagine Week of HIMAKOM\n  Rangkaian acara Cosmyc dan Mirai\n\n• Rakat Keluarga HIMAKOM\n  Potong tumpeng"
  },
  {
   "key": "PADI",
-  "name": "Pengembangan Akademik dan Inovasi",
+  "name": "Pengembangan akademik dan teknologi",
   "roles": "• HIMAKOM Tech Club (kelompok minat teknologi)\n  Web, IoT, keamanan siber, laboratorium\n• HIMAKOM Cendekia\n  Info lomba dan beasiswa,\n  responsi, pendampingan\n  PKM, P2MW, Satria Data\n• Borneo Youth Tech\n  Competition (BYTECOMP)\n• Kalender Akademik"
  }
 ]

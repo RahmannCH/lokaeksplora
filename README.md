@@ -1,9 +1,34 @@
-# Loka Eksplora · Portal mahasiswa
+# Loka Eksplora 2027
 
-Paket statis hasil ekspor pribadi untuk peninjauan. Konten 2027 masih berupa rencana. Periksa izin logo, redaksi unit, formulir dan jadwal sebelum menerbitkan. Aset pendakian adalah ilustrasi, bukan dokumentasi kegiatan.
+Portal publik HIMAKOM FMIPA Universitas Lambung Mangkurat. Kalender dan direktori memakai salinan data perencanaan. Pada build publik, aspirasi dan OPREC tetap simulasi. Mode lokal menyediakan PostgreSQL sementara dan panel pengurus untuk uji coba.
 
-Jalankan dari direktori ini dengan python -m http.server 8080 lalu kunjungi http://localhost:8080. Gunakan server HTTP karena kode memakai modul ES. Untuk Vercel gunakan preset Other, direktori akar berisi index.html, tanpa langkah build. Paket ini tidak memerlukan dependensi runtime.
+![Beranda](test-results/visual/beranda-1440.png)
 
-Data tampilan berada di programs.js, events.js dan departments.js. Pertahankan relasi pid dan id. Jika mengganti data, perbarui juga tampilan non-JavaScript pada index.html, FAQ serta ringkasan jumlah.
+## Jalankan dan uji
 
-Formulir hanya simulasi. Favorit dan tema hanya tersimpan di browser. Tidak menyertakan kode Ruang Pengurus, akun, data kas, atau sinkronisasi Drive. Jangan menggabungkan folder internal dengan direktori publik.
+Gunakan Node.js 22 atau 24. Tes browser memerlukan Python 3 dan Playwright. Perintah terpisah untuk PowerShell 5.1 di bawah belum dijalankan di Windows.
+
+```powershell
+npm ci
+python -m pip install playwright
+python -m playwright install chromium
+npm run validate
+npm run test:unit
+npm run build
+npm run test
+npm run dev
+```
+
+Buka http://127.0.0.1:4173 dan http://127.0.0.1:4173/admin. Pilih kunci peran sementara dari terminal. Pakai data contoh saja. Hentikan server ini dengan Ctrl+C pada terminalnya. Seluruh data uji hilang saat proses berhenti. Gunakan CHROMIUM_PATH bila perlu menentukan lokasi executable sendiri.
+
+Untuk meninjau build publik saja, jalankan `python -m http.server 8080 --bind 127.0.0.1 --directory dist` setelah build. Vercel menggunakan dist dan endpoint baca api/portal.js. Server uji, panel lokal dan SQL tidak masuk dist. Pratinjau masih noindex.
+
+[Audit 04](docs/audit_v4_2026-12-30_backend-lokal.md) dan [kontrak API lokal](docs/revisi_v4_2026-12-30_kontrak-api.md). Skema SQL baru ditujukan untuk database uji kosong. Jangan menerapkannya langsung ke instance aktif.
+
+## Isi dan pemeliharaan
+
+- programs.js dan departments.js memuat 49 entri dan tujuh departemen. events.js memuat 13 agenda termasuk tiga opsi MUKER. Kalender memakai Asia/Makassar.
+- rules.js memusatkan aturan kalender, status program, publikasi serta ekspor ICS.
+- Data di repositori publik harus bersih sebelum commit. Jangan memasukkan kredensial atau data internal ke modul, aset, dokumentasi, maupun tangkapan layar.
+- [Audit 03](docs/audit_v3_2026-12-30_portal-publik.md) dan [revisi 03](docs/revisi_v3_2026-12-30_alur-mahasiswa.md). Catatan 02 adalah arsip tahap sebelumnya.
+- [Arah desain](DESIGN.md) dan [hasil render](test-results/visual/). Lisensi di LICENSE dan assets.
