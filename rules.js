@@ -29,37 +29,31 @@ export const isPublic = (e) =>
 export const phase = (e, d = wita()) =>
   ['Batal', 'Ditunda'].includes(e.status)
     ? e.status
-    : e.end < d
-      ? e.option
-        ? 'Opsi lewat'
-        : 'Lewat'
-      : e.option
-        ? 'Opsi tanggal'
+    : e.option
+      ? 'Opsi tanggal'
+      : e.end < d
+        ? 'Lewat'
         : e.start > d
           ? 'Mendatang'
           : 'Berlangsung'
 export const upcoming = (events, day = wita()) =>
   events
-    .filter((e) => isPublic(e) && e.status !== 'Ditunda' && e.end >= day)
+    .filter((e) => isPublic(e) && !e.option && e.status !== 'Ditunda' && e.end >= day)
     .sort((a, b) => a.start.localeCompare(b.start))
 export function conflicts(e, events) {
   return events
     .filter(
       (o) =>
         o.id !== e.id &&
-        isPublic(e) &&
-        isPublic(o) &&
         e.start <= o.end &&
         e.end >= o.start &&
         ![o, e].some((t) => ['Batal', 'Ditunda'].includes(t.status)) &&
-        !(e.pid && o.pid === e.pid),
+        !(e.option && o.option && e.pid && o.pid === e.pid),
     )
     .flatMap((o) => {
       const tags = []
-      if (!e.routine && !o.routine)
-        tags.push(e.option || o.option ? 'Tinjau alternatif' : 'Tanggal sama, cek jam')
+      if (!e.routine && !o.routine) tags.push(e.option || o.option ? 'Tinjau alternatif' : 'Bentrok utama')
       else if (Boolean(e.routine) !== Boolean(o.routine)) tags.push('Boleh bersamaan')
-      else tags.push('Rutin bersamaan, cek jam')
       for (const [k, label] of [
         ['room', 'Tempat'],
         ['lead', 'Petugas'],
@@ -71,15 +65,7 @@ export function conflicts(e, events) {
             .toLowerCase()
         if (
           norm(e[k]) &&
-          ![
-            '',
-            'belum ditentukan',
-            'belum dikonfirmasi',
-            'lokasi menyusul',
-            'daring',
-            'online',
-            'pengurus inti loka eksplora',
-          ].includes(norm(e[k])) &&
+          !['daring', 'online', 'pengurus inti loka eksplora'].includes(norm(e[k])) &&
           norm(e[k]) === norm(o[k])
         )
           tags.push(label + ' sama, cek jam')
@@ -88,8 +74,7 @@ export function conflicts(e, events) {
     })
 }
 export function ics(e) {
-  if (!isPublic(e) || e.option || e.status === 'Ditunda' || e.end < wita())
-    throw Error('Jadwal belum pasti')
+  if (!isPublic(e) || e.option || e.status === 'Ditunda') throw Error('Jadwal belum pasti')
   const clean = (s) =>
     s
       .replace(/\\/g, '\\\\')
@@ -105,7 +90,7 @@ export function ics(e) {
     'DTSTART;VALUE=DATE:' + e.start.replaceAll('-', ''),
     'DTEND;VALUE=DATE:' + plusOne(e.end).replaceAll('-', ''),
     'SUMMARY:' + clean(e.name),
-    'LOCATION:' + clean(e.room || 'Belum ditentukan'),
+    'LOCATION:' + clean(e.room || 'Belum dikonfirmasi'),
     'DESCRIPTION:Pratinjau HIMAKOM 2027. Periksa kembali jam dan tempat.',
     'STATUS:TENTATIVE',
     'END:VEVENT',

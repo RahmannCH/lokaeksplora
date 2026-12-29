@@ -53,7 +53,7 @@ export const opt = (items, val) =>
     .join('')
 export const empty = (t, p = '') =>
   '<div class="empty">' +
-  icon('mail', 26) +
+  icon('inbox', 26) +
   '<strong>' +
   esc(t) +
   '</strong><span>' +
@@ -123,15 +123,15 @@ export const line = (k, v) =>
   '<div class="line"><span>' +
   esc(k) +
   '</span><strong>' +
-  esc(v || 'Belum ditentukan') +
+  esc(v || 'Menunggu konfirmasi') +
   '</strong></div>'
 export const search = (id, hint) =>
   '<label class="search">' +
   icon('search') +
   '<input type="search" id="' +
-  esc(id) +
+  id +
   '" aria-label="' +
-  esc(hint) +
+  hint +
   '" placeholder="' +
-  esc(hint) +
+  hint +
   '"></label>'
