@@ -1,65 +1,29 @@
-![Loka Eksplora](docs/readme/readme-banner.svg)
+# Loka Eksplora 2027
 
-# Loka Eksplora
+Portal publik HIMAKOM FMIPA Universitas Lambung Mangkurat. Website statis berbasis modul JavaScript. Kalender dan direktori memakai salinan data perencanaan. Formulir aspirasi dan OPREC hanya simulasi. Tidak ada koneksi basis data atau sinkronisasi otomatis.
 
-Portal mahasiswa Kabinet HIMAKOM FMIPA Universitas Lambung Mangkurat periode 2027. Kalender kegiatan, direktori 49 program kerja, dan struktur organisasi dalam satu tempat.
+![Beranda](test-results/visual/beranda-1440.png)
 
-**Demo:** https://lokaeksplora.vercel.app
+## Jalankan dan uji
 
-> Status pratinjau. Konten 2027 masih berupa rencana, formulir OPREC dan aspirasi masih simulasi lokal dan tidak mengirim atau menyimpan data. Ilustrasi hero adalah ilustrasi, bukan dokumentasi kegiatan.
+Gunakan Node.js 20 atau lebih baru. Tes browser memerlukan Python 3 dan Playwright. Perintah terpisah untuk PowerShell 5.1 di bawah belum dijalankan di Windows.
 
-## Visualisasi
-
-![Beranda desktop](docs/readme/desktop.svg)
-
-![Beranda mobile](docs/readme/mobile.svg)
-
-## Fitur
-
-1. **Beranda** agenda terdekat dan kalender bulan berjalan.
-2. **Agenda** 13 kegiatan Kalender HIMAKOM 2027 dengan status tanggal pasti atau opsi, jenis kegiatan utama atau rutin, filter, dan simpan ke kalender.
-3. **Program** direktori 49 program kerja per unit dengan pencarian dan detail.
-4. **Organisasi** pengurus inti, Wakil Ketua ICRC, dan tujuh departemen HR, PSDM, ORSE, SOSMA, KOMINFO, HARMONI, PADI.
-5. **Kabar dan Bantuan** informasi kabinet dan pertanyaan umum.
-6. **Simulasi OPREC dan aspirasi** latihan pengisian di browser, tanpa pengiriman data.
-
-## Cara memakai
-
-1. Buka demo, lihat agenda terdekat di beranda.
-2. Masuk Agenda untuk menyaring tanggal pasti atau opsi.
-3. Masuk Program untuk mencari program kerja per departemen.
-4. Masuk Organisasi untuk melihat struktur dan bidang tiap departemen.
-
-## Data dan logic
-
-- `programs.js` 49 program kerja, id 1 sampai 49.
-- `events.js` 13 agenda, tiap agenda terhubung ke program lewat `pid`.
-- `departments.js` tujuh departemen dan bidangnya.
-- Agenda opsi MUKER ditandai belum ditetapkan. Lokasi yang belum dikunci tampil Belum ditentukan, tidak dikarang.
-- Nama terkunci Imagine Week of HIMAKOM dan HIMAKOM Tech Club.
-
-## Menjalankan lokal
-
-```bash
-python3 -m http.server 8080
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+npm run validate
+npm run test:unit
+npm run build
+npm run test
+python -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Buka http://localhost:8080. Server HTTP diperlukan karena kode memakai modul ES. Untuk Vercel gunakan preset Other, direktori akar berisi `index.html`, tanpa langkah build.
+Buka http://127.0.0.1:8080. Gunakan CHROMIUM_PATH hanya bila perlu menentukan lokasi executable sendiri. Vercel membaca vercel.json dan membangun dist. Pratinjau masih noindex. Tidak ada deployment yang dijalankan dalam audit.
 
-## Struktur
+## Isi dan pemeliharaan
 
-```text
-index.html 404.html main.css
-app.js base.js icons.js rules.js work.js
-programs.js events.js departments.js
-assets/ logo, ilustrasi, font
-docs/readme/ banner dan screenshot
-```
-
-## Batasan
-
-Belum ada backend, login pengurus, atau sinkronisasi Drive. Nama dan foto pengurus, kontak resmi, dan lokasi kegiatan menyusul keputusan kabinet.
-
-## Lisensi
-
-MIT, lihat [LICENSE](LICENSE).
+- programs.js dan departments.js memuat 49 entri dan tujuh departemen. events.js memuat 13 agenda termasuk tiga opsi MUKER. Kalender memakai Asia/Makassar.
+- rules.js memusatkan aturan kalender, status program, publikasi serta ekspor ICS.
+- Data di repositori publik harus bersih sebelum commit. Jangan memasukkan kredensial atau data internal ke modul, aset, dokumentasi, maupun tangkapan layar.
+- [Audit 03](docs/audit_v3_2026-12-30_portal-publik.md) dan [revisi 03](docs/revisi_v3_2026-12-30_alur-mahasiswa.md). Catatan 02 adalah arsip tahap sebelumnya.
+- [Arah desain](DESIGN.md) dan [hasil render](test-results/visual/). Lisensi di LICENSE dan assets.

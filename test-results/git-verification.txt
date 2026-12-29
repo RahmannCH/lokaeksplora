@@ -1,0 +1,9 @@
+RahmannCH/lokaeksplora
+v1 661f67b6a13223d6a16433fcf79ef2906cdf771c
+Parent main 335a44a72d0549e9f443a2c3cce389f0ff57a12a
+Kedua perubahan pada DESIGN.md serta main.css diselaraskan dengan revisi portal.
+Tidak tersedia di snapshot sumber
+api/
+admin/
+lib/
+supabase/schema_v1_2026-12-30.sql

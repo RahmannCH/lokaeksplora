@@ -94,7 +94,13 @@ export function modal(t, content) {
 dialog.addEventListener('close', () => {
   if (!dialog.open) {
     dialog.innerHTML = ''
-    if (opener?.isConnected) opener.focus({ preventScroll: true })
+    const next = opener?.isConnected
+      ? opener
+      : Array.from(document.querySelectorAll('[data-act]')).find(
+          (el) => el.dataset.act === opener?.dataset?.act,
+        )
+    if (next && next !== document.body) next.focus({ preventScroll: true })
+    else $('#main').focus({ preventScroll: true })
   }
 })
 dialog.addEventListener('click', (e) => {
@@ -126,12 +132,14 @@ export const line = (k, v) =>
   esc(v || 'Menunggu konfirmasi') +
   '</strong></div>'
 export const search = (id, hint) =>
-  '<label class="search">' +
+  '<label class="control"><span>' +
+  esc(hint) +
+  '</span><span class="search">' +
   icon('search') +
   '<input type="search" id="' +
   id +
   '" aria-label="' +
   hint +
   '" placeholder="' +
-  hint +
-  '"></label>'
+  (id === 'find' ? 'HTC, lomba, donasi' : 'OPREC, LKMM, PSDM') +
+  '"></span></label>'

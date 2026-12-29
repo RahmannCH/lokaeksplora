@@ -1,0 +1,32 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node scripts/test.mjs
+
+Valid: 49 proker, 7 departemen, 5 OPREC Rekrutmen, 3 alternatif MUKER.
+✔ WITA mengubah tanggal pada 16:00 UTC (26.544539ms)
+✔ Semua MUKER dan OPREC tetap terhubung (0.633314ms)
+✔ Status dan publikasi (0.705683ms)
+✔ Warna custom valid mengalahkan kategori (0.184638ms)
+✔ Empat aturan bentrok dan batas inklusif (1.822264ms)
+✔ Ekspor iCalendar tetap eksklusif pada akhir dan menolak opsi/batal (1.005455ms)
+✔ Kontrak publik menolak status asing, flag teks, data internal dan penanggung jawab personal (0.229736ms)
+✔ Status program mengikuti agenda yang benar-benar terlihat (0.174884ms)
+✔ Filter tanggal memisahkan opsi dan jadwal yang ditunda (0.260302ms)
+✔ Rentang berbagi hari terakhir terdeteksi, esok tidak (0.283707ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 177.163479
+Build publik: hanya daftar file yang diizinkan.
+Pemeriksaan pola publik: 46 file teks; arsip lisensi dan riwayat Git bukan bagian dari pemeriksaan.
+E2E Chromium: 1440, 390, 320; kalender, galeri, struktur, kontak, horizontal overflow.
+light 45 tampilan dan menu ponsel diperiksa
+light program, favorit, tanggal, ICS, organisasi, formulir, pencarian dan galeri lulus
+dark 45 tampilan dan menu ponsel diperiksa
+dark program, favorit, tanggal, ICS, organisasi, formulir, pencarian dan galeri lulus
+Fallback tanpa JavaScript serta gangguan pemuatan data lulus.

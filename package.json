@@ -1,0 +1,11 @@
+{
+  "name": "loka-eksplora-public",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-data.mjs",
+    "test:unit": "node --test tests/logic.test.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs"
+  }
+}

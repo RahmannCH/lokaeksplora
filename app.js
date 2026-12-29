@@ -18,11 +18,25 @@ import {
   esc,
   search,
 } from './base.js'
-import { months, range, wita, validDate, phase, upcoming, pad, ics } from './rules.js'
-import { events } from './events.js'
+import {
+  months,
+  range,
+  wita,
+  phase,
+  upcoming,
+  pad,
+  ics,
+  publicSchedule,
+  programSchedule,
+  dateFilter,
+  conflicts,
+} from './rules.js'
+import { events as rawEvents } from './events.js'
 import { departments as deps } from './departments.js'
-import { programs as progs } from './programs.js'
+import { programs } from './programs.js'
 import { workspace, workAction, posts, workChange } from './work.js'
+const events = publicSchedule(rawEvents)
+const progs = programs.map((p) => ({ ...p, status: programSchedule(p, events) }))
 const icons = ['handshake', 'users', 'trophy', 'hand-heart', 'megaphone', 'party-popper', 'code-xml']
 const units = [...new Set(progs.map((p) => p.unit))]
 const faq = [
@@ -31,8 +45,8 @@ const faq = [
     'Dua gelombang rekrutmen direncanakan pada Januari 2027. Cek tahap seleksi di Agenda. Formulir saat ini hanya untuk simulasi.',
   ],
   [
-    'Apa arti tanggal pasti dan opsi?',
-    'Tanggal pasti sudah ditandai Pasti di kalender perencanaan. Opsi adalah alternatif untuk satu kegiatan. Tunggu pengumuman resmi sebelum membuat komitmen.',
+    'Apa bedanya tanggal rencana dan opsi?',
+    'Tanggal rencana sudah memiliki tanggal dalam kalender perencanaan, tetapi bukan jaminan agenda resmi. Opsi adalah alternatif untuk satu kegiatan. Tunggu pengumuman resmi sebelum membuat komitmen.',
   ],
   [
     'Bagaimana mencari kegiatan sesuai minat?',
@@ -44,7 +58,7 @@ const faq = [
   ],
   [
     'Di mana kontak dan alamat sekretariat?',
-    'Email, media sosial, alamat sekretariat dan jam layanan 2027 masih menunggu verifikasi pengurus.',
+    'Hubungi Instagram @lokaeksplora atau email lokaeksplora@gmail.com. Alamat dan jam layanan sekretariat akan diumumkan setelah dikonfirmasi.',
   ],
   [
     'Dari mana informasi di portal ini?',
@@ -52,7 +66,13 @@ const faq = [
   ],
 ]
 const brand =
-  '<a class="brand" href="#beranda"><img src="assets/logo.svg" alt=""><span>HIMAKOM<small>FMIPA ULM</small></span></a>'
+  '<a class="brand" href="#beranda"><img width="44" height="44" src="assets/logo.png" alt=""><span>HIMAKOM<small>FMIPA ULM</small></span></a>'
+const contacts =
+  '<div class="contacts"><a href="https://www.instagram.com/lokaeksplora/" target="_blank" rel="noopener noreferrer">' +
+  icon('external-link', 18) +
+  '<span>@lokaeksplora</span></a><a href="mailto:lokaeksplora@gmail.com">' +
+  icon('mail', 18) +
+  '<span>lokaeksplora@gmail.com</span></a></div>'
 const navs = [
   ['beranda', 'Beranda'],
   ['agenda', 'Agenda'],
@@ -100,10 +120,10 @@ function header() {
     navs
       .map(([k, n]) => '<a href="#' + k + '" ' + (page === k ? 'aria-current="page"' : '') + '>' + n + '</a>')
       .join('') +
-    '<a href="#oprec" class="smallnav">Simulasi OPREC</a></nav><div class="navtools">' +
+    '<a href="#program/1" class="smallnav">Info OPREC</a></nav><div class="navtools">' +
     ib('search', 'Pencarian', 'search') +
     ib('theme', dark ? 'Tema terang' : 'Tema gelap', dark ? 'sun' : 'moon') +
-    link('oprec','Simulasi OPREC', 'layout-grid', 'btn') +
+    btn('prog:1', 'Info OPREC', 'calendar-days', 'btn') +
     ib('menu', 'Menu', 'menu') +
     '</div></div>'
   $('[data-act=menu]').setAttribute('aria-controls', 'nav')
@@ -117,8 +137,10 @@ $('#footer').innerHTML =
   link('galeri', 'Galeri') +
   link('arsip', 'Arsip') +
   link('aspirasi', 'Aspirasi') +
-  link('oprec','Simulasi OPREC') +
-  '</div></div><p>Pratinjau Loka Eksplora 2027 · HIMAKOM FMIPA Universitas Lambung Mangkurat. Data perencanaan dapat berubah.</p></div>'
+  link('oprec', 'Info OPREC') +
+  '</div></div>' +
+  contacts +
+  '<p>Pratinjau Loka Eksplora 2027 · HIMAKOM FMIPA Universitas Lambung Mangkurat. Data perencanaan dapat berubah.</p></div>'
 function closeMenu() {
   document.body.classList.remove('menu')
   const b = $('[data-act=menu]')
@@ -139,12 +161,13 @@ const eventRow = (e) =>
   months[+e.start.slice(5, 7) - 1].slice(0, 3) +
   '</span></span><span class="body"><b>' +
   esc(e.name) +
+  (e.status === 'Ditunda' ? ' <span class="event-state">Ditunda</span>' : '') +
   '</b><span class="meta"><span>' +
   icon('calendar-days', 16) +
   range(e) +
   '</span><span>' +
   icon('map-pin', 16) +
-  esc(e.room || 'Lokasi menyusul') +
+  esc(e.room && e.room !== 'Belum ditentukan' ? e.room : 'Lokasi menyusul') +
   '</span></span></span><span class="badge"><i class="dot"></i>' +
   phase(e) +
   '</span>' +
@@ -159,32 +182,38 @@ function mini() {
     legend = new Map()
   for (let i = 1; i <= max; i++) {
     const date = '2027-' + pad(month) + '-' + pad(i),
-      hits = events.filter((e) => e.start <= date && e.end >= date),
+      hits = events.filter((e) => dateFilter(e, filter) && e.start <= date && e.end >= date),
       e = hits[0]
     const style = e ? ' style="--event:' + e.color + '"' : ''
-    if (e)
-      legend.set(
-        e.color,
-        e.pid === 23
-          ? 'LKMM Pra Dasar'
-          : e.option
-            ? 'Opsi MUKER'
-            : e.name.replace('OPREC Gelombang', 'Gelombang').replace('Wawancara OPREC', 'Wawancara'),
-      )
+    for (const hit of hits) legend.set(hit.id, hit)
     days +=
       '<button type="button" class="day ' +
-      (e ? 'has ' + (e.start === date ? 'begin ' : '') + (e.end === date ? 'finish ' : '') : '') +
+      (e
+        ? 'has ' +
+          (hits.some((t) => t.status === 'Ditunda') ? 'postponed ' : '') +
+          (e.start === date ? 'begin ' : '') +
+          (e.end === date ? 'finish ' : '')
+        : '') +
       (date === day ? ' picked' : '') +
       '" data-act="day:' +
       date +
       '" aria-pressed="' +
       (date === day) +
       '" aria-label="' +
-      esc(i + ' ' + months[month - 1] + ' 2027 ' + hits.map((t) => t.name).join(', ')) +
+      esc(
+        i +
+          ' ' +
+          months[month - 1] +
+          ' 2027 ' +
+          hits
+            .map((t) => t.name + (t.status === 'Ditunda' ? ' (Ditunda)' : t.option ? ' (Opsi)' : ''))
+            .join(', '),
+      ) +
       '"' +
       style +
       '>' +
       i +
+      (hits.length > 1 ? '<sup aria-hidden="true">+' + (hits.length - 1) + '</sup>' : '') +
       '</button>'
   }
   return (
@@ -199,8 +228,18 @@ function mini() {
       .join('') +
     days +
     '</div><div class="legend">' +
-    ([...legend]
-      .map(([col, n]) => '<span><i class="dot" style="--event:' + col + '"></i>' + esc(n) + '</span>')
+    ([...legend.values()]
+      .map(
+        (e) =>
+          '<button class="legend-item" data-act="legend:' +
+          e.id +
+          '"><i class="dot" style="--event:' +
+          e.color +
+          '"></i>' +
+          esc(e.name) +
+          (e.status === 'Ditunda' ? ' (Ditunda)' : '') +
+          '</button>',
+      )
       .join('') || 'Belum ada agenda pada bulan ini.') +
     '</div></div>'
   )
@@ -208,10 +247,31 @@ function mini() {
 function monthEvents() {
   return events.filter(
     (e) =>
-      (filter === 'all' || (filter === 'pilihan' ? e.option : !e.option)) &&
+      dateFilter(e, filter) &&
       (!day
         ? e.start.slice(0, 7) <= '2027-' + pad(month) && e.end.slice(0, 7) >= '2027-' + pad(month)
         : e.start <= day && e.end >= day),
+  )
+}
+function alternatives() {
+  const dates = events.filter((e) => e.pid === 2 && e.option)
+  if (!dates.length) return ''
+  return (
+    '<section class="alternatives"><div><h2>Opsi MUKER</h2><p>Satu musyawarah kerja. Forum akan memilih tanggal pelaksanaan.</p></div><div class="options">' +
+    dates
+      .map(
+        (e) =>
+          '<button data-act="event:' +
+          e.id +
+          '"><span>' +
+          esc(e.name.replace('MUKER · ', '')) +
+          (e.status === 'Ditunda' ? ' · Ditunda' : '') +
+          '</span><strong>' +
+          range(e) +
+          '</strong></button>',
+      )
+      .join('') +
+    '</div></section>'
   )
 }
 function agenda(home = false) {
@@ -230,34 +290,43 @@ function agenda(home = false) {
     (home ? link('agenda', 'Lihat semua', '', 'txt') : btn('allmonth', 'Semua bulan', 'list', 'txt')) +
     '</div>' +
     (!home
-      ? '<div class="filters"><select id="bulan" aria-label="Pilih bulan">' +
+      ? '<div class="filters"><label class="control">Bulan<select id="bulan" aria-label="Pilih bulan">' +
         opt(
           months.map((m, i) => [i + 1, m]),
           month,
         ) +
-        '</select><select id="certainty" aria-label="Status tanggal">' +
+        '</select></label><label class="control">Status tanggal<select id="certainty" aria-label="Status tanggal">' +
         opt(
           [
             ['all', 'Semua'],
-            ['pasti', 'Pasti'],
+            ['pasti', 'Tanggal rencana'],
             ['pilihan', 'Opsi'],
+            ['ditunda', 'Ditunda'],
           ],
           filter,
         ) +
-        '</select></div>'
+        '</select></label></div>'
       : '') +
     (day || (homePicked && home)
       ? btn('resetday', day ? 'Hapus filter tanggal' : 'Kembali ke agenda terdekat', 'x', 'txt')
       : '') +
-    '<div aria-live="polite">' +
-    eventList(arr) +
+    '<div class="event-list" aria-live="polite">' +
+    (arr.length
+      ? eventList(arr)
+      : empty(
+          home && !homePicked ? 'Belum ada agenda berikutnya' : 'Tidak ada agenda yang cocok',
+          home && !homePicked
+            ? 'Lihat semua kegiatan 2027 di Agenda.'
+            : 'Pilih bulan lain atau ubah filter tanggal.',
+        ) +
+        (home
+          ? link('agenda', 'Buka agenda 2027')
+          : btn('allmonth', 'Lihat kalender setahun', 'list', 'txt'))) +
     '</div>' +
     (home
       ? '<p class="mini space">Pratinjau kalender 2027 · Waktu Indonesia Tengah (WITA)</p>'
       : '<div class="space">' +
-        note(
-          'Tanggal pasti mengikuti kalender perencanaan. Jam dan lokasi yang kosong masih menunggu konfirmasi. Tiga opsi MUKER merujuk pada satu kegiatan.',
-        ) +
+        note('Jam dan tempat menyusul. Periksa kembali informasi dari pengurus sebelum berangkat.') +
         '</div>') +
     '</div><aside class="sticky">' +
     mini() +
@@ -266,38 +335,65 @@ function agenda(home = false) {
 }
 function home() {
   return (
-    '<section class="hero"><div class="wrap"><div><div class="eyebrow">' +
+    '<section class="hero">' +
+    $('#panorama').innerHTML +
+    '<div class="wrap"><div><div class="eyebrow">' +
     star +
     'Kabinet HIMAKOM 2027</div><h1>Loka <span>Eksplora</span></h1><p>Himpunan Mahasiswa Ilmu Komputer<br>FMIPA Universitas Lambung Mangkurat</p><div class="actions">' +
     link('agenda', 'Lihat agenda', 'calendar-days', 'btn primary') +
     link('organisasi', 'Kenali kabinet', 'compass', 'btn alt') +
     '</div></div></div></section><section class="wrap section" id="schedule">' +
     agenda(true) +
-    '</section><section class="sub"><div class="wrap section"><div class="bar sectiontop"><h2>Jelajahi program</h2>' +
-    link('program', 'Semua program') +
-    '</div><div class="grid">' +
-    [46, 35, 30].map((n) => progCard(progs[n - 1])).join('') +
-    '</div></div></section><section class="wrap section bar homefoot"><div><h2>Punya masukan?</h2><p>Kenali cara menyampaikan aspirasi kepada pengurus HIMAKOM.</p></div>' +
+    '</section><section class="sub"><div class="wrap section pathways"><div><h2>Program per departemen</h2><p>Pilih bidang yang kamu minati untuk melihat program dan jadwalnya.</p>' +
+    link('program', 'Lihat ' + progs.length + ' program dan tanggung jawab', 'list', 'txt') +
+    '</div><div>' +
+    deps
+      .map(
+        (d) =>
+          '<button class="path-link" data-act="unitlink:' +
+          d.key +
+          '"><strong>' +
+          d.key +
+          '</strong><span>' +
+          esc(d.name) +
+          '</span><small>' +
+          progs.filter((p) => p.unit === d.key).length +
+          ' program</small>' +
+          icon('chevron-right', 18) +
+          '</button>',
+      )
+      .join('') +
+    '</div></div></section><section class="wrap section bar homefoot"><div><h2>Punya masukan?</h2><p>Untuk menghubungi pengurus, gunakan kontak resmi di bawah.</p></div>' +
     link('aspirasi', 'Simulasi aspirasi', 'messages-square', 'btn alt') +
     '</section>'
   )
 }
-const uIcon = (u) => icons[deps.findIndex((d) => d.key === u)] || 'users-round'
 function progCard(p) {
+  const starred = saved.includes(p.id)
+  const rows = events.filter((e) => e.pid === p.id && e.status !== 'Ditunda')
+  const next = upcoming(rows)[0]
+  const label = next ? range(next) : p.status === 'Sudah terjadwal' ? 'Tanggal telah lewat' : p.status
   return (
-    '<button class="card" data-act="prog:' +
+    '<div class="program-row"><button class="program-open" data-act="prog:' +
     p.id +
-    '"><span class="eyeline row">' +
-    icon(uIcon(p.unit), 21) +
+    '"><span class="owner">' +
     esc(p.unit) +
-    '</span><h3>' +
+    '</span><span><strong>' +
     esc(p.name) +
-    '</h3><p>' +
+    '</strong><small>' +
     esc(p.desc) +
-    '</p><span class="bottom">' +
-    badge(p.status, p.id === 2 ? 'warm' : p.status === 'Sudah terjadwal' ? 'green' : '') +
-    icon(saved.includes(p.id) ? 'bookmark' : 'chevron-right', 18) +
-    '</span></button>'
+    '</small></span><span class="timing">' +
+    esc(label) +
+    '</span></button><button class="ib pin" aria-label="' +
+    (starred ? 'Hapus dari tersimpan, ' : 'Simpan, ') +
+    esc(p.name) +
+    '" aria-pressed="' +
+    starred +
+    '" data-act="pin:' +
+    p.id +
+    '">' +
+    icon('bookmark') +
+    '</button></div>'
   )
 }
 const matches = (p, q) =>
@@ -328,16 +424,25 @@ function progResults() {
       (!status || p.status === status) &&
       (!onlySaved || saved.includes(p.id)),
   )
+  const planned = upcoming(events.filter((e) => a.some((p) => p.id === e.pid)))
   return (
+    (onlySaved && planned.length
+      ? fold('Agenda berikutnya dari pilihanmu (' + planned.length + ')', eventList(planned), true)
+      : '') +
     '<div class="bar sectiontop"><p class="small" role="status">' +
     a.length +
     ' dari ' +
     progs.length +
     ' entri</p>' +
     btn('clear', 'Atur ulang', 'rotate-ccw', 'txt') +
-    '</div><div class="grid">' +
+    '</div><div class="program-list">' +
     (a.map(progCard).join('') ||
-      empty('Tidak ada program yang cocok', 'Gunakan kata lain atau atur ulang filter.')) +
+      (onlySaved && !saved.length
+        ? empty(
+            'Belum ada program tersimpan',
+            'Atur ulang filter, lalu pilih ikon penanda di samping program.',
+          )
+        : empty('Tidak ada program yang cocok', 'Gunakan kata lain atau atur ulang filter.'))) +
     '</div>'
   )
 }
@@ -346,15 +451,15 @@ function directory() {
     title(
       'Direktori 2027',
       'Program kerja',
-      '37 program departemen dan 12 program atau tanggung jawab pengurus inti. Status mengikuti pendataan kabinet.',
+      'Simpan program yang kamu minati untuk melihat jadwalnya di perangkat ini.',
     ) +
     '<div class="filters">' +
     search('find', 'Cari program atau minat') +
-    '<select id="unit" aria-label="Unit">' +
+    '<label class="control">Unit<select id="unit" aria-label="Unit">' +
     opt([['', 'Semua unit'], ...units], category) +
-    '</select><select id="status" aria-label="Status">' +
+    '</select></label><label class="control">Status<select id="status" aria-label="Status">' +
     opt([['', 'Semua status'], ...new Set(progs.map((p) => p.status))], status) +
-    '</select>' +
+    '</select></label>' +
     btn('saved', 'Tersimpan (' + saved.length + ')', 'bookmark', 'chip ' + (onlySaved ? 'active' : '')) +
     '</div><div id="results">' +
     progResults() +
@@ -363,10 +468,7 @@ function directory() {
 }
 const leaders = [
   ['Ketua Umum', 'Memimpin, mengoordinasikan dan menjaga keselarasan arah kabinet.'],
-  [
-    'Wakil Ketua',
-    'Mengelola ICRC untuk memantau koneksi dan kinerja pengurus, serta menyusun Kalender HIMAKOM.',
-  ],
+  ['Wakil Ketua', 'Membawahi Internal Connections and Resource Control (ICRC) dan Kalender HIMAKOM.'],
   [
     'Sekretaris Umum',
     'Mengelola surat, arsip, sekretariat dan basis data anggota serta mendampingi sekretaris kegiatan.',
@@ -378,20 +480,22 @@ const leaders = [
 ]
 function organisation() {
   return (
-    title(
-      'Kabinet 2027',
-      'Bersatu, Maju, Bersama',
-      'Loka Eksplora menempatkan tiga landasan gerak dalam kerja HIMAKOM. Koheren dalam menentukan arah, kolaboratif saat bekerja, dan progresif dalam memperbaiki hasil.',
-    ) +
+    title('Kabinet 2027', 'Organisasi Loka Eksplora', 'Tiga landasan gerak HIMAKOM untuk periode 2027.') +
+    '<section class="principles" aria-label="Landasan Gerak">' +
+    [
+      ['Koheren', 'Bersatu', 'Selaras dan kompak dalam mencapai tujuan organisasi.'],
+      ['Kolaboratif', 'Bersama', 'Membuka ruang kerja sama internal dan eksternal.'],
+      ['Progresif', 'Maju', 'Mengembangkan perbaikan dan pembaruan secara berkelanjutan.'],
+    ]
+      .map(([a, b, c]) => '<article><h2>' + a + '</h2><strong>' + b + '</strong><p>' + c + '</p></article>')
+      .join('') +
+    '</section>' +
     '<div class="stack">' +
     fold(
       'Visi dan misi kabinet',
-      '<p>Rancangan dari Catatan Loka Eksplora</p><h3 class="space">Visi</h3><p>Mewujudkan organisasi yang inklusif, profesional, dan berasaskan kekeluargaan. Bergerak secara koheren, berkolaborasi secara internal hingga eksternal, serta menyediakan tempat progresif untuk anggotanya.</p><h3 class="space">Empat misi</h3><ol><li>Membuka ruang eksplorasi minat, bakat, dan potensi anggota agar berdampak positif bagi lingkungan.</li><li>Meningkatkan efisiensi dan kualitas tata kelola yang transparan, akuntabel, dan profesional.</li><li>Memperkuat kebersamaan serta kedekatan emosional antaranggota.</li><li>Memperluas kerja sama internal dan hubungan dengan mitra eksternal.</li></ol>',
+      '<h3>Visi</h3><p>Mewujudkan organisasi yang inklusif, profesional, dan berasaskan kekeluargaan. Bergerak secara koheren, berkolaborasi secara internal hingga eksternal, serta menyediakan tempat progresif untuk anggotanya.</p><h3 class="space">Empat misi</h3><ol><li>Memfasilitasi ruang eksplorasi minat, bakat, dan potensi anggota secara optimal, guna memberikan dampak positif bagi lingkungan.</li><li>Meningkatkan efisiensi serta kualitas tata kelola organisasi yang transparan, akuntabel, dan profesional untuk mendukung kinerja yang optimal.</li><li>Membangun ekosistem organisasi yang solid dan selaras dengan menguatkan sinergi, dan kedekatan emosional guna menciptakan lingkungan kerja yang berasaskan kekeluargaan.</li><li>Mengoptimalkan ruang kolaborasi antar elemen internal sekaligus memperkuat jalinan kerja sama dengan instansi dan mitra eksternal guna mendukung keberlangsungan organisasi.</li></ol>',
     ) +
-    note(
-      'Nama dan foto pengurus menunggu persetujuan. Istilah departemen mengikuti Organigram 2027. Kepanjangan HARMONI dan PADI masih perlu diselaraskan.',
-    ) +
-    '</div><section class="block"><h2>Pengurus inti</h2><div class="orgchart">' +
+    '</div><section class="block"><h2>Dewan Pertimbangan Organisasi</h2><p>DPO mendampingi organisasi sesuai AD/ART HIMAKOM.</p></section><section class="block"><h2>Pengurus inti</h2><div class="orgchart">' +
     leaders
       .map(
         ([n, t], i) =>
@@ -399,14 +503,14 @@ function organisation() {
           n +
           '</h3><p>' +
           t +
-          '</p><span class="small">Nama menunggu persetujuan</span><br>' +
+          '</p>' +
           btn('unitlink:' + (i ? n : 'Pengurus Inti'), 'Lihat tanggung jawab', 'list', 'txt') +
           '</article>',
       )
       .join('') +
-    '</div></section><section class="block"><div class="bar orgbar"><h2>Tujuh departemen</h2><select id="orgfilter" aria-label="Filter departemen">' +
+    '</div></section><section class="block"><div class="bar orgbar"><h2>Tujuh departemen</h2><label class="control">Filter departemen<select id="orgfilter" aria-label="Filter departemen">' +
     opt([['', 'Semua departemen'], ...deps.map((d) => d.key)], orgfilter) +
-    '</select></div><div class="grid">' +
+    '</select></label></div><div class="grid">' +
     deps
       .map(
         (d, i) =>
@@ -467,7 +571,7 @@ function news() {
         link('agenda', 'Buka rencana kegiatan', 'calendar-days', 'btn alt') +
         '</div>'
       : t === 'Galeri'
-        ? '<div class="grid"><button class="card" data-act="gallery:0"><img class="gal" src="assets/latar.svg" alt="Monogram L dengan bintang empat arah"><h3>Identitas Loka Eksplora</h3><span class="small">Aset kabinet · Dua versi logo</span></button>' +
+        ? '<div class="grid"><button class="card" data-act="gallery:0"><img class="gal" width="1211" height="1242" src="assets/latar.png" alt="Monogram L-E dengan bintang empat arah"><h2>Identitas Loka Eksplora</h2><span class="small">Dua versi logo</span></button>' +
           empty(
             'Dokumentasi kegiatan belum tersedia',
             'Foto dan keterangan akan diperiksa sebelum ditampilkan.',
@@ -497,9 +601,12 @@ function help() {
     title('Layanan mahasiswa', 'Bantuan dan aspirasi') +
     '<div class="split"><div>' +
     faq.map(([q, a]) => fold(q, esc(a))).join('') +
-    '</div><aside class="card"><h3>Ruang aspirasi</h3><p>Simulasikan pengisian tanpa mengirim pesan atau menyimpan identitas. Gunakan teks uji.</p>' +
+    fold('Apa kepanjangan PDH dan KTA?', 'PDH: Pakaian Dinas Harian. KTA: Kartu Tanda Anggota.') +
+    '</div><aside class="card"><h2>Ruang aspirasi</h2><p>Coba formulir dengan data contoh. Pesan tidak dikirim atau disimpan.</p>' +
     link('aspirasi', 'Coba formulir', 'messages-square', 'btn') +
-    '</aside></div>'
+    '<h2 class="space">Kontak resmi</h2>' +
+    contacts +
+    '<p class="small">Alamat sekretariat menyusul.</p></aside></div>'
   )
 }
 function draw() {
@@ -517,8 +624,9 @@ function draw() {
     filter = 'all'
     month = +(upcoming(events)[0]?.start.slice(5, 7) || 1)
   }
-  if (key === 'agenda' && id && events[+id - 1]) {
-    month = +events[+id - 1].start.slice(5, 7)
+  const linkedEvent = events.find((e) => e.id === +id)
+  if (key === 'agenda' && id && linkedEvent) {
+    month = +linkedEvent.start.slice(5, 7)
     day = ''
     filter = 'all'
   }
@@ -534,11 +642,16 @@ function draw() {
         ? title(
             'Kalender 2027',
             'Agenda HIMAKOM',
-            '10 jadwal bertanggal pasti dan 3 opsi MUKER dalam rencana kegiatan. Semua waktu menggunakan WITA.',
+            '' +
+              events.filter((e) => !e.option).length +
+              ' jadwal dalam rencana dan ' +
+              events.filter((e) => e.option).length +
+              ' opsi tanggal. Semua waktu menggunakan WITA.',
           ) +
           '<section id="schedule">' +
           agenda() +
-          '</section>'
+          '</section>' +
+          alternatives()
         : page === 'program'
           ? directory()
           : page === 'organisasi'
@@ -559,19 +672,23 @@ function draw() {
     (page === 'beranda' ? 'Loka Eksplora 2027' : $('#main h1')?.textContent || 'Loka Eksplora') +
     ' | HIMAKOM FMIPA ULM'
   if ($('#find')) $('#find').value = term
+  $('[data-act=saved]')?.setAttribute('aria-pressed', String(onlySaved))
   if (key === 'aspirasi') simulate('aspirasi')
   if (key === 'proker-pmb') program(30)
-  if (page === 'program' && progs[+id - 1]) program(+id)
-  if (page === 'agenda' && events.some((e) => e.id === +id)) detail(+id)
-  if (key === 'oprec') simulate('oprec')
+  if (page === 'program' && id) program(+id)
+  if (page === 'agenda' && id) {
+    if (linkedEvent) detail(linkedEvent.id)
+    else
+      modal(
+        'Agenda tidak tersedia',
+        note('Jadwal ini tidak tersedia untuk publik. Tutup untuk melihat kalender 2027.'),
+      )
+  }
+  if (key === 'oprec') program(1)
   if (key === 'kabar' && id) {
     const n = posts().findIndex((r) => r.id === Number(id))
     if (n >= 0) article(n)
-    else
-      modal(
-        'Kabar tidak tersedia',
-        note('Tulisan simulasi hanya tersedia di browser pembuatnya selama berstatus tayang.'),
-      )
+    else modal('Kabar tidak tersedia', note('Belum ada kabar resmi yang dapat ditampilkan.'))
   }
   if (!dialog.open) $('#main').focus({ preventScroll: true })
   window.scrollTo(0, 0)
@@ -585,10 +702,18 @@ function refreshCal() {
 function detail(id) {
   const e = events.find((t) => t.id === id)
   if (!e) return
+  const overlap = conflicts(e, events)
   modal(
     e.name,
     '<div class="stack"><div class="actions">' +
-      badge(e.option ? 'Opsi · Belum ditetapkan' : 'Tanggal pasti', 'green') +
+      badge(
+        e.status === 'Ditunda'
+          ? 'Ditunda · Tanggal awal'
+          : e.option
+            ? 'Opsi · Belum ditetapkan'
+            : 'Tanggal rencana',
+        'green',
+      ) +
       badge(e.status, 'warm') +
       '</div><p>' +
       esc(e.desc) +
@@ -600,6 +725,11 @@ function detail(id) {
       line('Kategori', e.cat) +
       line('Jenis', e.routine ? 'Rutin / Sampingan' : 'Kegiatan Utama') +
       '</div>' +
+      (overlap.length
+        ? '<section><h3>Catatan jadwal bersamaan</h3><ul>' +
+          overlap.map(({ o, tags }) => '<li>' + esc(tags[0]) + ': ' + esc(o.name) + '</li>').join('') +
+          '</ul><p>Perbandingan berdasarkan tanggal, bukan jam atau tempat yang belum dikonfirmasi.</p></section>'
+        : '') +
       (e.option
         ? note('Satu Musyawarah Kerja dengan tiga alternatif. Tanggal akhir menunggu keputusan forum.')
         : '') +
@@ -613,9 +743,9 @@ function detail(id) {
   )
 }
 function program(id) {
-  const p = progs[id - 1],
+  const p = progs.find((row) => row.id === id),
     es = events.filter((e) => e.pid === id)
-  if (!p) return
+  if (!p) return modal('Program tidak tersedia', note('Tutup untuk mencari program lain di direktori.'))
   modal(
     p.name,
     '<div class="stack"><div class="actions">' +
@@ -625,9 +755,7 @@ function program(id) {
       esc(p.desc) +
       '</p>' +
       line('Bidang', p.field) +
-      (es.length
-        ? '<div><h3>Rangkaian kegiatan</h3>' + eventList(es) + '</div>'
-        : line('Jadwal', p.when === '—' ? 'Belum dijadwalkan' : p.when)) +
+      (es.length ? '<div><h3>Rangkaian kegiatan</h3>' + eventList(es) + '</div>' : line('Jadwal', p.status)) +
       (id === 1 ? btn('try:oprec', 'Simulasi pendaftaran', 'clipboard-list') : '') +
       '<div class="actions">' +
       btn(
@@ -714,7 +842,7 @@ function article(n) {
 function gallery(i) {
   modal(
     'Identitas Loka Eksplora',
-    '<img class="gal" src="assets/' +
+    '<img class="gal" width="420" height="300" src="assets/' +
       (i ? 'logo' : 'latar') +
       '.png" alt="Logo Loka Eksplora"><div class="bar space"><b>' +
       (i ? 'Logo bersih' : 'Logo dengan latar') +
@@ -782,7 +910,7 @@ document.addEventListener('click', async (e) => {
       const mode = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark'
       document.documentElement.dataset.mode = mode
       try {
-        localStorage.setItem('kabinet-theme', mode)
+        localStorage.setItem('loka-theme', mode)
       } catch {}
       header()
       $('[data-act=theme]').focus()
@@ -799,6 +927,7 @@ document.addEventListener('click', async (e) => {
     case 'prog':
       program(n)
       break
+    case 'legend':
     case 'event':
       detail(n)
       break
@@ -814,7 +943,6 @@ document.addEventListener('click', async (e) => {
     case 'day':
       day = day === v ? '' : v
       homePicked = true
-      filter = 'all'
       refreshCal()
       if (matchMedia('(max-width:760px)').matches) $('#schedule').scrollIntoView()
       break
@@ -832,16 +960,22 @@ document.addEventListener('click', async (e) => {
     case 'saved':
       onlySaved = !onlySaved
       draw()
+      $('[data-act=saved]').focus()
       break
+    case 'pin':
     case 'save':
       saved = saved.includes(n) ? saved.filter((i) => i !== n) : [...saved, n]
       try {
         localStorage.setItem('lokaFav', JSON.stringify(saved))
-      } catch {}
-      program(n)
+      } catch {
+        toast('Penyimpanan browser diblokir. Pilihan hanya berlaku selama halaman ini terbuka.')
+      }
+      if (k === 'save') program(n)
       if ($('#results')) {
         $('#results').innerHTML = progResults()
         $('[data-act=saved]').lastChild.textContent = 'Tersimpan (' + saved.length + ')'
+        if (k === 'pin')
+          ($('[data-act="pin:' + n + '"]') || $('[data-act=saved]')).focus({ preventScroll: true })
       }
       break
     case 'dep': {
@@ -849,8 +983,8 @@ document.addEventListener('click', async (e) => {
       modal(
         d.key + ' · ' + d.name,
         '<div class="stack">' +
-          line('Kepala departemen', '') +
-          line('Wakil / Sekretaris', '') +
+          line('Jabatan', 'Kepala departemen') +
+          line('Jabatan pendamping', 'Wakil / Sekretaris') +
           '<div class="inside">' +
           esc(d.roles) +
           '</div>' +
@@ -874,7 +1008,7 @@ document.addEventListener('click', async (e) => {
         await navigator.clipboard.writeText(url)
         toast('Tautan tersalin')
       } catch {
-        modal('Salin tautan', '<input aria-label="Tautan" readonly value="' + esc(url) + '">')
+        modal('Salin tautan', '<label>Tautan<input readonly value="' + esc(url) + '"></label>')
         $('dialog input').select()
       }
       break
