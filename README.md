@@ -1,96 +1,65 @@
-<p align="center">
-  <img src="docs/readme/readme-banner.svg" alt="Banner Lokaeksplora" width="100%" />
-</p>
+![Loka Eksplora](docs/readme/readme-banner.svg)
 
-<h1 align="center">Lokaeksplora</h1>
+# Loka Eksplora
 
-<p align="center">
-  <strong>Website statis satu file yang terdeploy di Vercel.</strong><br>
-  <em>Eksperimen web ringan tanpa build step.</em>
-</p>
+Portal mahasiswa Kabinet HIMAKOM FMIPA Universitas Lambung Mangkurat periode 2027. Kalender kegiatan, direktori 49 program kerja, dan struktur organisasi dalam satu tempat.
 
-<p align="center">
-  <a href="https://lokaeksplora.vercel.app/"><strong>Buka Live Demo</strong></a> •
-  <a href="#fitur-utama">Fitur</a> •
-  <a href="#cara-memakai">Cara Memakai</a> •
-  <a href="#menjalankan-lokal">Menjalankan Lokal</a> •
-  <a href="#status-dan-batasan">Status dan Batasan</a>
-</p>
+**Demo:** https://lokaeksplora.vercel.app
 
-## Tentang
-
-Lokaeksplora adalah website statis yang seluruh halamannya berada dalam satu file `index.html`, dengan `vercel.json` sebagai konfigurasi deployment. Repo ini kecil dan jujur soal bentuknya, tidak ada framework, tidak ada build step, dan tidak ada folder source terpisah.
-
-Demo publik berjalan di [lokaeksplora.vercel.app](https://lokaeksplora.vercel.app/).
+> Status pratinjau. Konten 2027 masih berupa rencana, formulir OPREC dan aspirasi masih simulasi lokal dan tidak mengirim atau menyimpan data. Ilustrasi hero adalah ilustrasi, bukan dokumentasi kegiatan.
 
 ## Visualisasi
 
-![Tampilan Hero](docs/readme/01-hero.svg)
+![Beranda desktop](docs/readme/desktop.svg)
 
-*Hero dari demo publik.*
+![Beranda mobile](docs/readme/mobile.svg)
 
-![Tampilan Isi Halaman](docs/readme/02-isi-halaman.svg)
+## Fitur
 
-*Isi Halaman dari demo publik.*
+1. **Beranda** agenda terdekat dan kalender bulan berjalan.
+2. **Agenda** 13 kegiatan Kalender HIMAKOM 2027 dengan status tanggal pasti atau opsi, jenis kegiatan utama atau rutin, filter, dan simpan ke kalender.
+3. **Program** direktori 49 program kerja per unit dengan pencarian dan detail.
+4. **Organisasi** pengurus inti, Wakil Ketua ICRC, dan tujuh departemen HR, PSDM, ORSE, SOSMA, KOMINFO, HARMONI, PADI.
+5. **Kabar dan Bantuan** informasi kabinet dan pertanyaan umum.
+6. **Simulasi OPREC dan aspirasi** latihan pengisian di browser, tanpa pengiriman data.
 
-![Tampilan Mobile](docs/readme/03-mobile.svg)
+## Cara memakai
 
-*Mobile dari demo publik.*
+1. Buka demo, lihat agenda terdekat di beranda.
+2. Masuk Agenda untuk menyaring tanggal pasti atau opsi.
+3. Masuk Program untuk mencari program kerja per departemen.
+4. Masuk Organisasi untuk melihat struktur dan bidang tiap departemen.
 
-Screenshot asli dari demo publik, diurutkan dari layar utama ke layar pendukung.
+## Data dan logic
 
-## Fitur Utama
+- `programs.js` 49 program kerja, id 1 sampai 49.
+- `events.js` 13 agenda, tiap agenda terhubung ke program lewat `pid`.
+- `departments.js` tujuh departemen dan bidangnya.
+- Agenda opsi MUKER ditandai belum ditetapkan. Lokasi yang belum dikunci tampil Belum ditentukan, tidak dikarang.
+- Nama terkunci Imagine Week of HIMAKOM dan HIMAKOM Tech Club.
 
-### 1. Satu File Halaman
-
-- Seluruh tampilan dan isi halaman dimuat dari `index.html`.
-- Konfigurasi deployment Vercel ada di `vercel.json`.
-
-### 2. Tanpa Build Step
-
-- Tidak ada package.json atau bundler di root repo.
-- Halaman bisa dibuka langsung dari file atau server statis sederhana.
-
-## Cara Memakai
-
-1. Buka live demo untuk melihat halamannya.
-2. Gulir dan ikuti tautan atau kontrol yang ada pada halaman.
-3. Untuk versi lokal, buka `index.html` langsung di browser.
-
-## Teknologi
-
-| Bagian | Teknologi | Kegunaan |
-|---|---|---|
-| Halaman | HTML | Satu file index.html |
-| Deployment | Vercel | Konfigurasi vercel.json |
-
-## Arsitektur
-
-Arsitekturnya sesederhana bentuknya. Browser memuat `index.html`, Vercel menyajikannya sebagai situs statis, dan tidak ada backend atau database di repo ini.
-
-## Struktur Direktori
-
-```text
-lokaeksplora/
-├── index.html    # Seluruh halaman
-└── vercel.json   # Konfigurasi deployment
-```
-
-## Menjalankan Lokal
+## Menjalankan lokal
 
 ```bash
-git clone https://github.com/RahmannCH/lokaeksplora.git
-cd lokaeksplora
+python3 -m http.server 8080
 ```
 
-Buka `index.html` di browser. Tidak ada instalasi dan tidak ada environment variable.
+Buka http://localhost:8080. Server HTTP diperlukan karena kode memakai modul ES. Untuk Vercel gunakan preset Other, direktori akar berisi `index.html`, tanpa langkah build.
 
-## Status dan Batasan
+## Struktur
 
-- Status: eksperimen website statis satu file.
-- Isi dan tujuan halaman mengikuti demo publiknya, README ini tidak menambah klaim fitur di luar bentuk repo.
-- Belum ada klaim jumlah pengunjung, cakupan tempat, atau data lokasi pada README ini.
+```text
+index.html 404.html main.css
+app.js base.js icons.js rules.js work.js
+programs.js events.js departments.js
+assets/ logo, ilustrasi, font
+docs/readme/ banner dan screenshot
+```
+
+## Batasan
+
+Belum ada backend, login pengurus, atau sinkronisasi Drive. Nama dan foto pengurus, kontak resmi, dan lokasi kegiatan menyusul keputusan kabinet.
 
 ## Lisensi
 
-MIT, lihat file [LICENSE](LICENSE).
+MIT, lihat [LICENSE](LICENSE).

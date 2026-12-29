@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" role="img" aria-label="Banner Lokaeksplora">
-  <rect width="1600" height="640" fill="#1c1917"/>
-  <circle cx="1270" cy="320" r="170" fill="none" stroke="#facc15" stroke-width="14"/><polygon points="1270,190 1330,320 1270,450 1210,320" fill="#4ade80" opacity="0.9"/><circle cx="1270" cy="320" r="20" fill="#facc15"/>
-  <text x="110" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="104" font-weight="700" fill="#f8fafc">Lokaeksplora</text>
-  <text x="114" y="360" font-family="Segoe UI, Arial, sans-serif" font-size="42" fill="#facc15">Website statis satu file</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="480" viewBox="0 0 1600 480"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#021238"/><stop offset="1" stop-color="#123a7d"/></linearGradient></defs><rect width="1600" height="480" fill="url(#g)"/><path d="M1240 60 Q1255 190 1380 205 Q1255 220 1240 350 Q1225 220 1100 205 Q1225 190 1240 60Z" fill="#dbeafe"/><text x="110" y="205" font-family="Arial,sans-serif" font-size="104" font-weight="800" fill="#ffffff">Loka Eksplora</text><text x="114" y="275" font-family="Arial,sans-serif" font-size="34" fill="#bfdbfe">Kabinet HIMAKOM FMIPA ULM · Periode 2027</text><text x="114" y="340" font-family="Arial,sans-serif" font-size="28" fill="#93c5fd">49 program kerja · 13 agenda · 7 departemen</text></svg>
