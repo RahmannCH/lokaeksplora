@@ -1,12 +1,11 @@
-export const programs=[
+export const programs = [
   {
     "id": 1,
     "unit": "Pengurus Inti",
     "field": "Umum",
     "name": "OPREC Kabinet Loka Eksplora",
     "desc": "Rekrutmen terbuka calon pengurus, wawancara, dan pengumuman hasil seleksi.",
-    "status": "Sudah terjadwal",
-    "when": "5 Jan – 5 Feb 2027"
+    "status": "Sudah terjadwal"
   },
   {
     "id": 2,
@@ -14,8 +13,7 @@ export const programs=[
     "field": "Umum",
     "name": "Musyawarah Kerja (MUKER)",
     "desc": "Musyawarah kerja sekaligus peresmian atau pelantikan pengurus baru. Tanggalnya masih berupa opsi.",
-    "status": "Opsi tanggal, belum pasti",
-    "when": "27–28 Feb/27–28 Mar/3–4 Apr 2027"
+    "status": "Opsi tanggal, belum pasti"
   },
   {
     "id": 3,
@@ -23,8 +21,7 @@ export const programs=[
     "field": "ICRC",
     "name": "Internal Connections and Resource Control (ICRC)",
     "desc": "Mengelola sumber daya manusia serta memantau koneksi dan kinerja pengurus.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 4,
@@ -32,8 +29,7 @@ export const programs=[
     "field": "Umum",
     "name": "Kalender HIMAKOM",
     "desc": "Mengatur, mengelola, dan merincikan jadwal HIMAKOM sepanjang 2027.",
-    "status": "Berjalan sepanjang 2027",
-    "when": "Sepanjang 2027"
+    "status": "Berjalan sepanjang 2027"
   },
   {
     "id": 5,
@@ -41,8 +37,7 @@ export const programs=[
     "field": "Tugas tertulis",
     "name": "Pencatatan Administratif (Surat Menyurat)",
     "desc": "Mencatat administrasi surat-menyurat HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 6,
@@ -50,8 +45,7 @@ export const programs=[
     "field": "Tugas tertulis",
     "name": "Pengelolaan dan Pemeliharaan Sekretariat",
     "desc": "Mengelola dan memelihara sekretariat HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 7,
@@ -59,8 +53,7 @@ export const programs=[
     "field": "Tugas tertulis",
     "name": "Basis Data Anggota HIMAKOM",
     "desc": "Mendata dan mengelola basis data anggota HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 8,
@@ -68,8 +61,7 @@ export const programs=[
     "field": "Pendampingan",
     "name": "Pengawasan Sekretaris Kegiatan",
     "desc": "Mengawasi dan mengarahkan sekretaris pada kegiatan HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 9,
@@ -77,8 +69,7 @@ export const programs=[
     "field": "Umum",
     "name": "Iuran HIMAKOM",
     "desc": "Mengelola iuran pengurus dan anggota HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 10,
@@ -86,8 +77,7 @@ export const programs=[
     "field": "Umum",
     "name": "Pencatatan dan Transparansi Keuangan",
     "desc": "Mencatat keuangan HIMAKOM dan menyampaikannya secara terbuka.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 11,
@@ -95,8 +85,7 @@ export const programs=[
     "field": "Umum",
     "name": "Pengawasan Aliran Dana Program Kerja",
     "desc": "Memegang dan mengawasi aliran dana pada program kerja.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 12,
@@ -104,8 +93,7 @@ export const programs=[
     "field": "Pendampingan",
     "name": "Pengawasan Bendahara Kegiatan",
     "desc": "Mengawasi dan mengarahkan bendahara pada kegiatan HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 13,
@@ -113,8 +101,7 @@ export const programs=[
     "field": "Relasi Eksternal",
     "name": "HIMAKOM Visit",
     "desc": "Menjalin silaturahmi melalui kunjungan ke organisasi mahasiswa, instansi, dan mitra eksternal.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 14,
@@ -122,8 +109,7 @@ export const programs=[
     "field": "Relasi Eksternal",
     "name": "ORMAWA Visit",
     "desc": "Mengunjungi organisasi mahasiswa lain sebagai bagian dari HIMAKOM Visit.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 15,
@@ -131,8 +117,7 @@ export const programs=[
     "field": "Relasi Eksternal",
     "name": "Company Visit",
     "desc": "Mengunjungi perusahaan atau instansi sebagai bagian dari HIMAKOM Visit.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 16,
@@ -140,8 +125,7 @@ export const programs=[
     "field": "Bisnis dan Kerja Sama",
     "name": "HIMAKOM Partnership",
     "desc": "Membangun kerja sama dengan mitra yang mendukung program kerja HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 17,
@@ -149,8 +133,7 @@ export const programs=[
     "field": "Bisnis dan Kerja Sama",
     "name": "HIMAKOM Business",
     "desc": "Mendata dan mendukung mahasiswa Ilmu Komputer yang memiliki usaha.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 18,
@@ -158,8 +141,7 @@ export const programs=[
     "field": "Bisnis dan Kerja Sama",
     "name": "Code Commerce",
     "desc": "Mempromosikan dan mengembangkan usaha warga HIMAKOM melalui platform digital.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 19,
@@ -167,8 +149,7 @@ export const programs=[
     "field": "Bisnis dan Kerja Sama",
     "name": "Merchandise HIMAKOM",
     "desc": "Menyiapkan cenderamata HIMAKOM, misalnya gantungan kunci, stiker, kipas, kantong kecil, PDH (Pakaian Dinas Harian), dan KTA (Kartu Tanda Anggota).",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 20,
@@ -176,8 +157,7 @@ export const programs=[
     "field": "Bisnis dan Kerja Sama",
     "name": "Pendataan Bisnis Mahasiswa Ilkom",
     "desc": "Mendata usaha mahasiswa Ilmu Komputer sebagai bagian dari HIMAKOM Business.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 21,
@@ -185,8 +165,7 @@ export const programs=[
     "field": "Bisnis dan Kerja Sama",
     "name": "Penyewaan Barang Inventaris",
     "desc": "Mengelola penyewaan barang inventaris HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 22,
@@ -194,8 +173,7 @@ export const programs=[
     "field": "Bisnis dan Kerja Sama",
     "name": "Danusan",
     "desc": "Berjualan pada acara atau program kerja untuk menambah dana usaha.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 23,
@@ -203,8 +181,7 @@ export const programs=[
     "field": "Pengembangan",
     "name": "LKMM Pra Dasar",
     "desc": "Latihan Kepemimpinan Manajemen Mahasiswa Pra Dasar dari program studi: audiensi, dua sesi dalam ruangan, dan satu sesi luar ruangan.",
-    "status": "Sudah terjadwal",
-    "when": "21, 28 Agu dan 11, 25–26 Sep 2027"
+    "status": "Sudah terjadwal"
   },
   {
     "id": 24,
@@ -212,8 +189,7 @@ export const programs=[
     "field": "Pengembangan",
     "name": "PKKMB",
     "desc": "Pengenalan Kehidupan Kampus bagi Mahasiswa Baru.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 25,
@@ -221,8 +197,7 @@ export const programs=[
     "field": "Pengembangan",
     "name": "Training Organization",
     "desc": "Pelatihan organisasi bagi pengurus HIMAKOM.",
-    "status": "Sudah terjadwal",
-    "when": "24–25 April 2027"
+    "status": "Sudah terjadwal"
   },
   {
     "id": 26,
@@ -230,8 +205,7 @@ export const programs=[
     "field": "Pemberdayaan",
     "name": "Suporteran",
     "desc": "Memberi dukungan kepada warga HIMAKOM yang mengikuti kegiatan.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 27,
@@ -239,8 +213,7 @@ export const programs=[
     "field": "Pemberdayaan",
     "name": "Pemetaan Kader",
     "desc": "Memetakan kader HIMAKOM untuk pembinaan dan regenerasi.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 28,
@@ -248,8 +221,7 @@ export const programs=[
     "field": "Pemberdayaan",
     "name": "Apresiasi Staf dan Wisudawan",
     "desc": "Memberi apresiasi kepada staf dan wisudawan.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 29,
@@ -257,8 +229,7 @@ export const programs=[
     "field": "Pemberdayaan",
     "name": "Forum Angkatan",
     "desc": "Mengadakan forum angkatan untuk menyiapkan kegiatan bersama.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 30,
@@ -266,8 +237,7 @@ export const programs=[
     "field": "Umum",
     "name": "Pekan Minat Bakat",
     "desc": "Mengadakan pekan pengembangan minat dan bakat warga HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 31,
@@ -275,8 +245,7 @@ export const programs=[
     "field": "Olahraga",
     "name": "Latrut Olahraga",
     "desc": "Latihan rutin bulu tangkis, voli, tenis meja, basket, dan futsal.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 32,
@@ -284,8 +253,7 @@ export const programs=[
     "field": "Olahraga",
     "name": "Fun Run",
     "desc": "Lari sore rutin satu sampai dua kali seminggu.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 33,
@@ -293,8 +261,7 @@ export const programs=[
     "field": "Kesenian",
     "name": "Latrut Tari dan Olahraga Elektronik",
     "desc": "Latihan rutin tari dan olahraga elektronik (esport).",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 34,
@@ -302,8 +269,7 @@ export const programs=[
     "field": "Kesenian",
     "name": "Info Konser dan Seni Budaya",
     "desc": "Menyampaikan informasi konser dan kegiatan seni budaya lainnya.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 35,
@@ -311,8 +277,7 @@ export const programs=[
     "field": "Pengabdian Masyarakat",
     "name": "Pijar HIMAKOM",
     "desc": "Mencari desa untuk menerapkan teknologi informasi. Kegiatan dapat menginap beberapa hari bila memungkinkan, dan laporannya disusun sebagai satu rangkaian.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 36,
@@ -320,8 +285,7 @@ export const programs=[
     "field": "Aksi Sosial",
     "name": "Rohani",
     "desc": "Mengadakan kegiatan hari besar keagamaan, ayat mingguan atau bulanan, dan kunjungan ke tempat ibadah bila memungkinkan.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 37,
@@ -329,8 +293,7 @@ export const programs=[
     "field": "Aksi Sosial",
     "name": "HIMAKOM Peduli",
     "desc": "Mengadakan kegiatan berbagi, donasi terbuka, dan kepedulian sosial lainnya.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 38,
@@ -338,8 +301,7 @@ export const programs=[
     "field": "Umum",
     "name": "Fun Post IG",
     "desc": "Membuat unggahan hiburan di Instagram dengan materi dari setiap departemen.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 39,
@@ -347,8 +309,7 @@ export const programs=[
     "field": "Umum",
     "name": "Post Info Lomba dan Beasiswa",
     "desc": "Mempublikasikan informasi lomba dan beasiswa bersama PADI.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 40,
@@ -356,8 +317,7 @@ export const programs=[
     "field": "Umum",
     "name": "Feeds Activity Recap",
     "desc": "Membuat laporan langsung, video rangkuman, dan rekap kegiatan di Instagram.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 41,
@@ -365,8 +325,7 @@ export const programs=[
     "field": "Umum",
     "name": "Tech Pedia",
     "desc": "Membuat konten teknologi informasi di Instagram.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 42,
@@ -374,8 +333,7 @@ export const programs=[
     "field": "Umum",
     "name": "Struktural Kabinet",
     "desc": "Mempublikasikan struktur kabinet dan logo setiap departemen.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 43,
@@ -383,8 +341,7 @@ export const programs=[
     "field": "Umum",
     "name": "Appreciation Hima Prestasi dan Organisasi",
     "desc": "Memberi apresiasi atas prestasi dan kontribusi organisasi bersama PSDM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 44,
@@ -392,8 +349,7 @@ export const programs=[
     "field": "Umum",
     "name": "Imagine Week of HIMAKOM",
     "desc": "Rangkaian acara Cosmyc dan Mirai dalam Imagine Week of HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 45,
@@ -401,8 +357,7 @@ export const programs=[
     "field": "Umum",
     "name": "Rakat Keluarga HIMAKOM",
     "desc": "Mempererat kebersamaan keluarga HIMAKOM, antara lain melalui potong tumpeng.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 46,
@@ -410,8 +365,7 @@ export const programs=[
     "field": "Umum",
     "name": "HIMAKOM Tech Club",
     "desc": "Kelompok minat teknologi bidang web, Internet of Things (IoT), keamanan siber, dan laboratorium.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 47,
@@ -419,8 +373,7 @@ export const programs=[
     "field": "Umum",
     "name": "HIMAKOM Cendekia",
     "desc": "Menyampaikan informasi lomba dan beasiswa, mengadakan responsi, dan mendampingi kompetisi PKM, P2MW, serta Satria Data.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 48,
@@ -428,8 +381,7 @@ export const programs=[
     "field": "Umum",
     "name": "Borneo Youth Tech Competition (BYTECOMP)",
     "desc": "Mengadakan kompetisi teknologi bagi pemuda Borneo.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   },
   {
     "id": 49,
@@ -437,7 +389,6 @@ export const programs=[
     "field": "Umum",
     "name": "Kalender Akademik",
     "desc": "Menyusun kalender akademik untuk warga HIMAKOM.",
-    "status": "Belum dijadwalkan",
-    "when": "—"
+    "status": "Belum dijadwalkan"
   }
 ]

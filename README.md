@@ -16,6 +16,7 @@ npm run validate
 npm run test:unit
 npm run build
 npm run test
+npm run test:visual
 npm run dev
 ```
 
@@ -23,12 +24,16 @@ Buka http://127.0.0.1:4173 dan http://127.0.0.1:4173/admin. Pilih kunci peran se
 
 Untuk meninjau build publik saja, jalankan `python -m http.server 8080 --bind 127.0.0.1 --directory dist` setelah build. Vercel menggunakan dist dan endpoint baca api/portal.js. Server uji, panel lokal dan SQL tidak masuk dist. Pratinjau masih noindex.
 
-[Audit 04](docs/audit_v4_2026-12-30_backend-lokal.md) dan [kontrak API lokal](docs/revisi_v4_2026-12-30_kontrak-api.md). Skema SQL baru ditujukan untuk database uji kosong. Jangan menerapkannya langsung ke instance aktif.
+[Audit 05](docs/audit_v5_2026-12-31_portal-dan-panel.md) dan [alur serta sumber data](docs/revisi_v5_2026-12-31_alur-dan-data.md) memuat hasil terbaru. Server lokal memuat skema v2 lalu v3 pada basis data kosong. Jangan menerapkannya langsung ke instance aktif.
+
+Tes visual menggunakan axe-core lokal. Untuk mengulang dengan ukuran acak yang sama, gunakan `npm run test:visual -- --seed 31`. Tambahkan `--screenshots ../render-loka-31` setelah angka untuk menyimpan 48 gambar di direktori baru di luar repo. Tes biasa menyimpan bukti pilihan di `test-results/visual/`.
 
 ## Isi dan pemeliharaan
 
 - programs.js dan departments.js memuat 49 entri dan tujuh departemen. events.js memuat 13 agenda termasuk tiga opsi MUKER. Kalender memakai Asia/Makassar.
 - rules.js memusatkan aturan kalender, status program, publikasi serta ekspor ICS.
+- portal-state.js mengatur pencarian, navigasi tanggal, tautan dan normalisasi pilihan. index.html di akar adalah templat. Gunakan hasil build untuk menguji versi tanpa JavaScript.
+- [Audit 04](docs/audit_v4_2026-12-30_backend-lokal.md) dan [kontrak API lokal 04](docs/revisi_v4_2026-12-30_kontrak-api.md) tetap tersedia sebagai pembanding.
 - Data di repositori publik harus bersih sebelum commit. Jangan memasukkan kredensial atau data internal ke modul, aset, dokumentasi, maupun tangkapan layar.
 - [Audit 03](docs/audit_v3_2026-12-30_portal-publik.md) dan [revisi 03](docs/revisi_v3_2026-12-30_alur-mahasiswa.md). Catatan 02 adalah arsip tahap sebelumnya.
 - [Arah desain](DESIGN.md) dan [hasil render](test-results/visual/). Lisensi di LICENSE dan assets.

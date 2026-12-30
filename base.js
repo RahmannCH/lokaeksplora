@@ -71,17 +71,40 @@ export const title = (k, t, d = '') =>
   '</div>'
 export const dialog = $('dialog')
 let opener, clock
+const previousViews = []
+export function backInDialog() {
+  const previous = previousViews.pop()
+  if (!previous) return
+  dialog.replaceChildren(...previous.nodes)
+  if (!previousViews.length) dialog.querySelector('[data-act="back"]')?.remove()
+  dialog.scrollTop = previous.offset
+  const target = previous.focus?.isConnected ? previous.focus : $('#modalTitle')
+  target.focus({ preventScroll: true })
+}
 export function toast(s) {
   const el = dialog.open ? $('#feedback') : $('#toast')
   el.textContent = s
   clearTimeout(clock)
   clock = setTimeout(() => (el.textContent = ''), 3700)
 }
-export function modal(t, content) {
+export function modal(t, content, { replace = false } = {}) {
   dialog.dataset.openedAt = location.hash
-  if (!dialog.open) opener = document.activeElement
+  if (!dialog.open) {
+    opener = document.activeElement
+    previousViews.length = 0
+  } else if (!replace && !$('#simulate')) {
+    // Pertahankan posisi daftar dan fokus. Isian simulasi tak pernah masuk riwayat.
+    previousViews.push({
+      nodes: Array.from(dialog.children),
+      offset: dialog.scrollTop,
+      focus: document.activeElement,
+    })
+    if (previousViews.length > 8) previousViews.shift()
+  }
   dialog.innerHTML =
-    '<div class="bar modalbar"><h2 id="modalTitle" tabindex="-1">' +
+    '<div class="bar modalbar">' +
+    (previousViews.length ? ib('back', 'Kembali', 'chevron-left') : '') +
+    '<h2 id="modalTitle" tabindex="-1">' +
     esc(t) +
     '</h2>' +
     ib('close', 'Tutup', 'x') +
@@ -94,6 +117,7 @@ export function modal(t, content) {
 }
 dialog.addEventListener('close', () => {
   if (!dialog.open) {
+    previousViews.length = 0
     dialog.innerHTML = ''
     const next = opener?.isConnected
       ? opener

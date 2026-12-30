@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "validate": "node scripts/validate-data.mjs",
-    "test:unit": "node --test tests/logic.test.mjs tests/backend.test.mjs",
+    "test:unit": "node --test tests/logic.test.mjs tests/backend.test.mjs tests/portal.test.mjs",
+    "test:visual": "python tests/visual.py",
     "predev": "npm run build",
     "dev": "node scripts/local.mjs",
     "build": "node scripts/build.mjs",
     "test": "node scripts/test.mjs"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.4"
+    "@electric-sql/pglite": "0.6.4",
+    "axe-core": "4.14.1"
   }
 }

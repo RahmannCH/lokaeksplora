@@ -2,53 +2,82 @@
 <html lang="id">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#021446" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="robots" content="noindex,nofollow" />
     <title>Panel uji pengurus | Loka Eksplora 2027</title>
+    <link rel="icon" href="/assets/latar.webp" type="image/webp" />
     <link rel="stylesheet" href="/main.css" />
     <link rel="stylesheet" href="/admin/panel.css" />
     <script type="module" src="/admin/panel.js"></script>
   </head>
   <body>
-    <div class="mast">
+    <a class="skip" href="#main">Langsung ke panel</a>
+    <header class="mast">
       <div class="wrap bar">
-        <a class="brand" href="/"
-          ><img width="44" height="44" src="/assets/logo.png" alt="" /><span
-            >Loka Eksplora<small>HIMAKOM 2027</small></span
-          ></a
-        ><a href="/">Buka portal</a>
-      </div>
-    </div>
-    <main class="wrap section">
-      <section id="login">
-        <h1>Masuk ke panel uji</h1>
-        <p>Gunakan kunci peran dari terminal lokal. Semua data uji dihapus saat server berhenti.</p>
-        <form id="credentials" method="post" autocomplete="off">
-          <label
-            >Kunci peran<input type="password" name="key" required autocomplete="off" maxlength="48"
-          /></label>
-          <button class="btn">Masuk</button>
-        </form>
-      </section>
-      <section id="board" hidden>
-        <div class="bar headingPanel">
-          <div>
-            <p id="role"></p>
-            <h1>Panel pengurus</h1>
-          </div>
-          <div class="actions">
-            <button class="btn alt" id="reload">Muat ulang</button
-            ><button class="btn" id="logout">Keluar</button>
-          </div>
+        <div class="brand">
+          <img width="44" height="44" src="/assets/logo.png" alt="" />
+          <span>Loka Eksplora<small>HIMAKOM 2027</small></span>
         </div>
-        <p>
-          Pratinjau lokal. Perubahan hanya berlaku selama server aktif. Muat ulang portal untuk melihat
-          hasilnya.
-        </p>
+        <div class="actions">
+          <button id="theme" type="button" hidden>Tema gelap</button>
+          <a href="/" target="_blank" rel="noopener noreferrer" aria-label="Buka portal di tab baru">Buka portal</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="main" tabindex="-1">
+      <div class="bar headingPanel">
+        <h1 id="title">Masuk ke panel uji</h1>
+        <div class="actions" id="tools" hidden>
+          <button class="btn alt" id="reload">Muat ulang</button>
+          <button class="txt" id="logout">Keluar</button>
+        </div>
+      </div>
+      <section id="login" aria-label="Masuk">
+        <p id="help">Salin kunci peran dari terminal lokal. Sesi berlaku 30 menit. Gunakan data contoh saja, karena semua perubahan hilang saat server berhenti.</p>
+        <form id="credentials" method="post" autocomplete="off">
+          <label>Kunci peran
+            <input type="password" name="key" required autocomplete="off" aria-describedby="help"
+                   maxlength="128" disabled />
+          </label>
+          <button class="btn" disabled>Masuk</button>
+        </form>
+        <p id="startup">Panel memerlukan JavaScript. Jika tombol Masuk belum aktif, periksa server lokal lalu muat ulang.</p>
+      </section>
+      <section id="board" aria-label="Sesi pengurus" hidden>
+        <p><strong id="role"></strong> · <span id="expiry"></span></p>
+        <p id="warning" role="alert"></p>
         <nav id="tabs" aria-label="Bagian panel"></nav>
       </section>
-      <p id="notice" role="status" aria-live="polite"></p>
-      <section id="content" hidden></section>
+      <p id="notice" role="status"></p>
+      <p id="problem" role="alert" tabindex="-1"></p>
+      <section id="content" aria-labelledby="sectionTitle" hidden>
+        <h2 id="sectionTitle" tabindex="-1"></h2>
+        <p id="guide"></p>
+        <details id="composer" hidden>
+          <summary>Buat draf kabar</summary>
+          <form id="compose" autocomplete="off" spellcheck="false" method="post">
+            <p id="policy">Gunakan teks contoh tanpa kontak, identitas pribadi, tautan, atau HTML.</p>
+            <label>Judul (5 hingga 100 karakter)
+              <input name="title" minlength="5" maxlength="100" required aria-describedby="policy" />
+            </label>
+            <label>Isi kabar (20 hingga 2.000 karakter)
+              <textarea name="body" minlength="20" maxlength="2000" required aria-describedby="policy"></textarea>
+            </label>
+            <button class="btn">Simpan draf</button>
+          </form>
+        </details>
+        <div class="panelFilters" role="search" aria-label="Saring daftar">
+          <label><span id="searchLabel">Cari</span><input type="search" id="query" autocomplete="off" spellcheck="false" maxlength="100" /></label>
+          <label id="byState">Status<select id="state"></select></label>
+        </div>
+        <div class="bar summaryRow">
+          <p id="count" role="status"></p>
+          <button class="txt" id="clear" hidden>Hapus filter</button>
+        </div>
+        <div id="results"></div>
+      </section>
     </main>
   </body>
 </html>

@@ -18,6 +18,7 @@ try:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
     for width,height in [(1440,900),(390,844),(320,640)]:
      page=browser.new_page(viewport={'width':width,'height':height},device_scale_factor=1)
+     page.clock.set_fixed_time('2026-12-30T06:00:00Z')
      errors=[]
      page.on('pageerror',lambda err:errors.append(str(err)))
      page.goto(url,wait_until='networkidle')
@@ -38,7 +39,7 @@ try:
      page.keyboard.press('Escape')
      page.goto(url+'#galeri');page.locator('[data-act="gallery:0"]').click()
      page.locator('dialog img.gal').wait_for()
-     assert page.locator('dialog img.gal').evaluate('(i)=>i.complete && i.naturalWidth>0')
+     page.locator('dialog img.gal').evaluate('(i)=>i.decode()')
      assert page.locator('dialog img.gal').evaluate('(i)=>getComputedStyle(i).backgroundColor')=='rgb(2, 20, 70)'
      if width==390:
       page.screenshot(path=str(out/'logo-390.png'))

@@ -18,6 +18,7 @@ try:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,headless=True,args=['--disable-dev-shm-usage'])
     errors=[]
     page=browser.new_page(reduced_motion='reduce',accept_downloads=True)
+    page.clock.set_fixed_time('2026-12-30T06:00:00Z')
     page.set_default_timeout(3500)
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
@@ -111,6 +112,12 @@ try:
             L('#orgfilter').select_option(k)
             click('dep:'+str(i))
             assert k in L('#modalTitle').inner_text()
+            assert L('dialog [data-act^="prog:"]').count()==[10,7,5,3,6,2,4][i]
+            if k=='PADI':
+                L('dialog [data-act="prog:46"]').click()
+                assert L('#modalTitle').inner_text()=='HIMAKOM Tech Club'
+                click('back')
+                assert page.evaluate("document.activeElement.dataset.act==='prog:46'")
             esc()
         goto('bantuan')
         L('summary').first.click()
@@ -129,6 +136,16 @@ try:
             assert 'tidak ada data' in L('dialog').inner_text().lower()
             esc()
         click('search')
+        L('#quick').fill('oprec')
+        L('#hits [data-act="prog:1"]').click()
+        L('dialog [data-act="event:2"]').click()
+        assert 'Gelombang 2' in L('#modalTitle').inner_text()
+        click('back')
+        assert page.evaluate("document.activeElement.dataset.act==='event:2'")
+        click('back')
+        assert L('#quick').input_value()=='oprec'
+        assert page.evaluate("document.activeElement.dataset.act==='prog:1'")
+        assert not L('[data-act=back]').count()
         L('#quick').fill('Tech Club')
         L('#hits button').first.click()
         assert 'Tech Club' in L('#modalTitle').inner_text()
