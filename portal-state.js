@@ -1,4 +1,4 @@
-import { dateFilter, validDate, pad, wita, upcoming, months, range } from './rules.js'
+import { dateFilter, validDate, pad, wita, upcoming, months, range, searchDay } from './rules.js'
 
 export function readSaved(value, programs) {
   try {
@@ -82,6 +82,8 @@ export function containsWords(query, ...values) {
   return terms.every((word) => (word.length <= 2 ? words.has(word) : full.includes(word)))
 }
 export function programMatch(p, query, departments, events) {
+  const day = searchDay(query)
+  if (day) return events.some((e) => e.pid === p.id && e.start <= day && day <= e.end)
   return containsWords(
     query,
     p.name,

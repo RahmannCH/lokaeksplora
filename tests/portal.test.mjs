@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { programs } from '../programs.js'
 import { departments } from '../departments.js'
 import { events } from '../events.js'
-import { publicSchedule } from '../rules.js'
+import { publicSchedule, searchDay } from '../rules.js'
 import {
   calendarMonth,
   calendarSummary,
@@ -76,7 +76,14 @@ test('Panah dan navigasi pekan mengikuti Senin sampai Minggu sepanjang tahun 202
   )
   year.forEach((date, i) => {
     const weekday = (4 + i) % 7 // 1 Januari 2027 jatuh pada Jumat.
-    const delta = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1, Home: -weekday, End: 6 - weekday }
+    const delta = {
+      ArrowUp: -7,
+      ArrowDown: 7,
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      Home: -weekday,
+      End: 6 - weekday,
+    }
     for (const [key, offset] of Object.entries(delta)) {
       assert.equal(nextDay(date, key), year[Math.max(0, Math.min(364, i + offset))], date + ' ' + key)
     }
@@ -93,6 +100,20 @@ test('PageUp dan PageDown menyesuaikan panjang bulan tanpa keluar dari periode',
   assert.equal(nextDay('2027-02-29', 'ArrowUp'), '')
   assert.equal(nextDay('2027-01-01', 'Enter'), '')
   assert.equal(nextDay('2027-01-01', 'constructor'), '')
+})
+
+test('Pencarian menemukan hari di dalam rentang dan membedakan angka dari tanggal yang lengkap', () => {
+  for (const day of ['7 Januari', ' 07 JANUARI 2027 ', '7 Jan.', '2027-01-07']) {
+    assert.equal(searchDay(day), '2027-01-07')
+    assert.deepEqual(ids(programs.filter((p) => programMatch(p, day, departments, schedule))), [1])
+  }
+  for (const query of ['7', '2 pilihan', '32 Jan', '29 Feb', '7 Jan 2028', '2027-04-31'])
+    assert.equal(searchDay(query), '')
+  assert.equal(searchDay('26 Sep 2027'), '2027-09-26')
+  const found = (q) => ids(programs.filter((p) => programMatch(p, q, departments, schedule)))
+  assert.deepEqual(found('26 September'), [23])
+  assert.deepEqual(found('27 September'), [])
+  assert.deepEqual(found('1 Jan'), [])
 })
 
 test('Pencarian menggabungkan alias, unit, deskripsi, jenis kegiatan, tempat dan bulan', () => {

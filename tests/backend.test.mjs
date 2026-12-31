@@ -14,6 +14,7 @@ let time = Date.now()
 before(async () => {
   fixture = await mkdtemp(join(tmpdir(), 'loka-unit-'))
   await copyFile(new URL('../index.html', import.meta.url), join(fixture, 'index.html'))
+  await copyFile(new URL('../404.html', import.meta.url), join(fixture, '404.html'))
   server = await start(0, () => time, pathToFileURL(fixture + sep))
 })
 beforeEach(() => {
@@ -22,6 +23,21 @@ beforeEach(() => {
 after(async () => {
   await server?.close()
   if (fixture) await rm(fixture, { recursive: true, force: true })
+})
+test('Navigasi yang keliru menampilkan halaman 404, sedangkan API tetap JSON', async () => {
+  const get = (path) => fetch(server.url + path, { headers: { accept: 'text/html' } })
+  for (const path of ['/halaman/tidak-ada', '/kosong.html']) {
+    const response = await get(path)
+    assert.equal(response.status, 404)
+    assert.match(response.headers.get('content-type'), /^text\/html/)
+    const html = await response.text()
+    assert.ok(html.includes('Loka Eksplora 2027'))
+    assert.ok(html.includes('href="/#agenda"'))
+    assert.ok(html.includes('href="/#program"'))
+  }
+  const response = await get('/api/tidak-ada')
+  assert.equal(response.status, 404)
+  assert.match(response.headers.get('content-type'), /^application\/json/)
 })
 const call = async (path, method = 'GET', data, cookie = '', origin = server.url, extra = {}) => {
   const r = await fetch(server.url + '/api/' + path, {

@@ -166,5 +166,5 @@ export const search = (id, hint) =>
   '" aria-label="' +
   hint +
   '" placeholder="' +
-  (id === 'find' ? 'HTC, lomba, donasi' : 'OPREC, LKMM, PSDM') +
+  (id === 'find' ? 'HTC, lomba, donasi' : '7 Januari, OPREC, PSDM') +
   '"></span></label>'

@@ -1,4 +1,4 @@
-import { iso, range, timeZone, validDate } from '/rules.js'
+import { range, searchDay, timeZone } from '/rules.js'
 import { icons } from '/icons.js'
 
 const get = (id) => document.getElementById(id)
@@ -282,15 +282,6 @@ function entry(row, [meta, title, description]) {
   if (controls.childElementCount) article.append(controls)
   if (row.id) article.dataset.record = row.id
   return article
-}
-
-// Tanggal di tengah rentang tidak selalu tertulis pada label agenda.
-function searchDay(query) {
-  if (validDate(query)) return query
-  const match = query.match(/^(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?$/)
-  if (!match) return ''
-  const [, day, month, year = '2027'] = match
-  return iso([day, month[0].toUpperCase() + month.slice(1), year].join(' '))
 }
 
 function renderRows() {

@@ -26,7 +26,8 @@ document.addEventListener(
       message.remove()
     } catch {
       message.innerHTML =
-        'Tampilan interaktif gagal dimuat. Jadwal dan program tersedia di bawah. <a href="./">Muat ulang</a>'
+        'Tampilan interaktif gagal dimuat. Jadwal dan program tersedia di bawah. <button type="button" class="txt">Muat ulang</button>'
+      message.querySelector('button').addEventListener('click', () => location.reload())
     } finally {
       clearTimeout(timer)
       root.classList.remove('starting')

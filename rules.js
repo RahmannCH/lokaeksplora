@@ -22,6 +22,17 @@ export const iso = (s) => {
 }
 export const validDate = (s) =>
   typeof s === 'string' && /^2027-\d\d-\d\d$/.test(s) && new Date(s).getUTCDate() === Number(s.slice(8))
+
+// Kalender publik dan panel menerima tanggal di tengah rentang, termasuk bentuk singkat.
+export function searchDay(value) {
+  const query = value.trim().toLowerCase()
+  if (validDate(query)) return query
+  const match = query.match(/^(\d{1,2})\s+([a-z]+)\.?(?:\s+(\d{4}))?$/)
+  if (!match) return ''
+  const [, day, word, year = '2027'] = match
+  const month = months.find((m) => [m, m.slice(0, 3)].some((s) => s.toLowerCase() === word))
+  return month ? iso([day, month, year].join(' ')) : ''
+}
 export const dateStr = (s) =>
   s ? Number(s.slice(8)) + ' ' + months[Number(s.slice(5, 7)) - 1] + ' ' + s.slice(0, 4) : 'Belum ditentukan'
 export const range = (e) =>

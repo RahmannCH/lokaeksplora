@@ -157,15 +157,48 @@ try:
         assert 'Logo bersih' in L('dialog').inner_text()
         esc()
         print(mode,'program, favorit, tanggal, ICS, organisasi, formulir, pencarian dan galeri lulus',flush=True)
+    page.set_viewport_size({'width':390,'height':844})
+    goto('organisasi')
+    L('#orgfilter').select_option('PSDM')
+    click('dep:1')
+    assert L('#dialog .listitem').count()==7
+    shot('psdm-dark-390')
+    esc()
+    click('search')
+    L('#quick').fill('7 Januari')
+    assert L('#hits button').count()==2
+    shot('pencarian-dark-390')
+    esc()
     assert not errors,errors
     offline=browser.new_page(java_script_enabled=False)
     offline.goto(url)
     assert offline.locator('main ul li').count()==13
     assert offline.locator('main ol li').count()==49
-    failed=browser.new_page()
+    offline.locator('[href="#simple-directory"]').click()
+    assert offline.locator('#simple-directory').is_visible()
+    for mode in ['light','dark']:
+        offline.emulate_media(color_scheme=mode)
+        for w,h in [(320,568),(568,320),(390,844),(1440,900)]:
+            offline.set_viewport_size({'width':w,'height':h})
+            offline.goto(url)
+            assert offline.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            offline.goto(url+'404.html')
+            assert offline.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert offline.locator('img').evaluate('el=>el.naturalWidth>0 && getComputedStyle(el).backgroundColor==="rgb(2, 20, 70)"')
+            if w==390 and mode=='dark':
+                offline.screenshot(path=str(out/'404-dark-390.png'))
+            offline.locator('[href="/#agenda"]').click()
+            assert offline.locator('main ul li').count()==13
+    failed=browser.new_page(viewport={'width':390,'height':844},color_scheme='light')
     failed.route('**/events.js',lambda route:route.abort())
-    failed.goto(url)
+    failed.goto(url+'#program/46')
     failed.get_by_text('Tampilan interaktif gagal dimuat.',exact=False).wait_for(timeout=3000)
+    failed.evaluate('document.fonts.ready')
+    failed.screenshot(path=str(out/'pemulihan-light-390.png'))
+    failed.unroute('**/events.js')
+    failed.get_by_role('button',name='Muat ulang').click()
+    failed.locator('#modalTitle').wait_for()
+    assert failed.locator('#modalTitle').inner_text()=='HIMAKOM Tech Club'
     print('Fallback tanpa JavaScript serta gangguan pemuatan data lulus.')
     browser.close()
 finally:srv.shutdown()

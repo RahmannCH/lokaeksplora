@@ -21,6 +21,8 @@ import {
 } from './base.js'
 import {
   months,
+  searchDay,
+  dateStr,
   range,
   wita,
   phase,
@@ -715,6 +717,8 @@ function draw() {
   closeMenu()
   let { key, id, params } = routeParts(location.hash)
   if (key === 'main') key = 'beranda'
+  if (key === 'simple-agenda') key = 'agenda'
+  if (key === 'simple-directory') key = 'program'
   if (key === 'beranda' && page !== 'beranda') {
     homePicked = false
     day = ''
@@ -813,15 +817,42 @@ function draw() {
   if (!dialog.open) $('#main').focus({ preventScroll: true })
 }
 function refreshCal(focusKey = document.activeElement?.dataset.act) {
-  if (!$('#schedule')) return
-  $('#schedule').innerHTML = agenda(page === 'beranda')
-  if (focusKey && /^(day|month):/.test(focusKey)) {
-    const target = [...document.querySelectorAll('#schedule [data-act]')].find(
-      (b) => b.dataset.act === focusKey,
-    )
-    const fallback = $('#schedule .calendar .ib:enabled')
-    ;(target?.disabled ? fallback : target)?.focus({ preventScroll: true })
+  const section = $('#schedule')
+  if (!section) return
+  const old = section.contains(document.activeElement) ? document.activeElement : null
+  section.innerHTML = agenda(page === 'beranda')
+  if (old || focusKey?.startsWith('day:')) {
+    let target = focusKey
+      ? [...section.querySelectorAll('[data-act]')].find((b) => b.dataset.act === focusKey)
+      : old?.id
+        ? document.getElementById(old.id)
+        : section.querySelector('a')
+    if (target?.disabled) target = section.querySelector('.calendar .ib:enabled')
+    if (!target && focusKey?.startsWith('day:')) target = section.querySelector('.day[tabindex="0"]')
+    if (!target) target = $('#scheduleLabel')
+    target.focus({ preventScroll: true })
+    if (!dialog.open) target.scrollIntoView({ block: 'nearest' })
   }
+}
+function eventNotice(e) {
+  if (e.status === 'Ditunda') return 'Ditunda · Tanggal awal'
+  if (e.option) return 'Opsi · Belum ditetapkan'
+  if (phase(e) === 'Lewat') return 'Tanggal telah lewat'
+  return e.status === 'Rencana' ? 'Tanggal rencana' : e.status
+}
+function refreshDialogDates() {
+  if (!dialog.open) return
+  for (const button of dialog.querySelectorAll('[data-act^="event:"]')) {
+    const row = events.find((e) => e.id === Number(button.dataset.act.slice(6)))
+    if (!row) continue
+    const badge = button.querySelector('.badge')
+    if (badge) badge.lastChild.textContent = displayState(row)
+    const subtitle = button.querySelector('small')
+    if (subtitle) subtitle.textContent = range(row) + ' · ' + displayState(row)
+  }
+  const entry = $('#dialog [data-detail]')
+  const item = events.find((e) => e.id === Number(entry?.dataset.detail))
+  if (item) entry.querySelector('.badge').textContent = eventNotice(item)
 }
 function detail(id) {
   const e = events.find((t) => t.id === id)
@@ -829,17 +860,10 @@ function detail(id) {
   const overlap = conflicts(e, events)
   modal(
     e.name,
-    '<div class="stack"><div class="actions">' +
-      badge(
-        e.status === 'Ditunda'
-          ? 'Ditunda · Tanggal awal'
-          : e.option
-            ? 'Opsi · Belum ditetapkan'
-            : e.status === 'Rencana'
-              ? 'Tanggal rencana'
-              : e.status,
-        e.status === 'Terkonfirmasi' ? 'green' : 'warm',
-      ) +
+    '<div class="stack"><div class="actions" data-detail="' +
+      e.id +
+      '">' +
+      badge(eventNotice(e), e.status === 'Terkonfirmasi' ? 'green' : 'warm') +
       '</div><p>' +
       esc(e.desc) +
       '</p><div>' +
@@ -935,28 +959,32 @@ function simulate(type) {
 }
 function lookup(s) {
   const q = s.trim().toLowerCase()
+  const date = searchDay(q)
+  const agendaHits = events
+    .filter((e) => (date ? e.start <= date && date <= e.end : containsWords(q, eventTerms(e))))
+    .map((e) => ['event:' + e.id, e.name, range(e) + ' · ' + displayState(e)])
   $('#hits').innerHTML =
     (q
-      ? [
-          ...progs.filter((p) => matches(p, q)).map((p) => ['prog:' + p.id, p.name, p.unit]),
-          ...events
-            .filter((e) => containsWords(q, eventTerms(e)))
-            .map((e) => ['event:' + e.id, e.name, range(e) + ' · ' + displayState(e)]),
-          ...deps.map((d, i) => ['dep:' + i, d.key, d.name]).filter((r) => containsWords(q, ...r.slice(1))),
-          ...posts()
-            .map((p, i) => ['news:' + i, p.name, 'Kabar lokal'])
-            .filter((r) => containsWords(q, r[1])),
-          ...[
-            ...navs,
-            ['galeri', 'Galeri logo'],
-            ['transparansi', 'Transparansi keuangan'],
-            ['arsip', 'Arsip kabinet'],
-            ['bantuan', 'Kontak resmi dan pertanyaan umum'],
-            ['aspirasi', 'Simulasi aspirasi'],
+      ? date
+        ? [...agendaHits, ['visit:agenda?tanggal=' + date, 'Buka ' + dateStr(date), 'Kalender HIMAKOM']]
+        : [
+            ...progs.filter((p) => matches(p, q)).map((p) => ['prog:' + p.id, p.name, p.unit]),
+            ...agendaHits,
+            ...deps.map((d, i) => ['dep:' + i, d.key, d.name]).filter((r) => containsWords(q, ...r.slice(1))),
+            ...posts()
+              .map((p, i) => ['news:' + i, p.name, 'Kabar lokal'])
+              .filter((r) => containsWords(q, r[1])),
+            ...[
+              ...navs,
+              ['galeri', 'Galeri logo'],
+              ['transparansi', 'Transparansi keuangan'],
+              ['arsip', 'Arsip kabinet'],
+              ['bantuan', 'Kontak resmi dan pertanyaan umum'],
+              ['aspirasi', 'Simulasi aspirasi'],
+            ]
+              .filter(([key, label]) => containsWords(q, label, key))
+              .map(([key, label]) => ['visit:' + key, label, 'Halaman']),
           ]
-            .filter(([key, label]) => containsWords(q, label, key))
-            .map(([key, label]) => ['visit:' + key, label, 'Halaman']),
-        ]
       : [
           ['prog:1', 'OPREC Kabinet Loka Eksplora', 'Jadwal dan simulasi'],
           ['prog:2', 'Musyawarah Kerja', progs.find((p) => p.id === 2).status],
@@ -1086,13 +1114,23 @@ function syncCalendarRoute() {
   history.replaceState(null, '', '#agenda?' + params)
 }
 function updateResults(focusId) {
-  if (!$('#results')) return
-  $('#results').innerHTML = progResults()
+  const results = $('#results')
+  if (!results) return
+  const focused = results.contains(document.activeElement) ? document.activeElement : null
+  const open = results.querySelector('details')?.open
+  results.innerHTML = progResults()
+  if (open === false && results.querySelector('details')) results.querySelector('details').open = false
   const button = $('[data-act=saved]')
   button.lastChild.textContent = 'Tersimpan (' + saved.length + ')'
   button.classList.toggle('active', onlySaved)
   button.setAttribute('aria-pressed', String(onlySaved))
   if (focusId) ($('[data-act="pin:' + focusId + '"]') || button).focus()
+  else if (focused) {
+    const next = focused.matches('summary')
+      ? results.querySelector('summary')
+      : [...results.querySelectorAll('[data-act]')].find((b) => b.dataset.act === focused.dataset.act)
+    ;(next || button).focus()
+  }
 }
 function setSavedLabel(button, id) {
   button.lastChild.textContent = saved.includes(id) ? 'Hapus dari tersimpan' : 'Simpan program'
@@ -1120,7 +1158,7 @@ window.addEventListener('storage', (event) => {
 function showSearch(value = '') {
   modal(
     'Cari di HIMAKOM',
-    search('quick', 'Cari agenda, program, atau unit') +
+    search('quick', 'Cari agenda, tanggal, program, atau unit') +
       '<p role="status" class="small space" id="hitCount"></p><div id="hits"></div>',
   )
   $('#quick').value = value
@@ -1183,12 +1221,14 @@ document.addEventListener('click', async (e) => {
     case 'calendar':
       $('#calendar').scrollIntoView({ block: 'start' })
       $('.day[tabindex="0"]').focus({ preventScroll: true })
+      document.activeElement.scrollIntoView({ block: 'nearest' })
       break
     case 'close':
       dialog.close()
       break
     case 'back': {
       backInDialog()
+      refreshDialogDates()
       const action = $('#dialog [data-act^="save:"]')
       if (action) setSavedLabel(action, Number(action.dataset.act.split(':')[1]))
       break
@@ -1267,9 +1307,15 @@ document.addEventListener('click', async (e) => {
         'text/calendar',
       )
       break
-    case 'exportSaved':
-      download('HIMAKOM-2027-pilihan.ics', icsCalendar(selectedDates(selectedPrograms())), 'text/calendar')
+    case 'exportSaved': {
+      const selected = selectedDates(selectedPrograms())
+      if (!selected.length) {
+        updateResults()
+        $('[data-act=saved]').focus()
+        toast('Tidak ada lagi agenda mendatang pada pilihan ini.')
+      } else download('HIMAKOM-2027-pilihan.ics', icsCalendar(selected), 'text/calendar')
       break
+    }
     case 'ics':
       download('HIMAKOM-2027-' + n + '.ics', ics(events.find((e) => e.id === n)), 'text/calendar')
       break
@@ -1442,6 +1488,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (!dialog.open && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
+    if (document.body.classList.contains('menu')) $('[data-act=menu]').focus()
     $('[data-act=search]').click()
   }
 })
@@ -1482,15 +1529,22 @@ new ResizeObserver(() => {
 }).observe($('#header'))
 month = calendarMonth(events)
 let today = wita()
-setInterval(() => {
-  if (today !== wita()) {
-    today = wita()
+function refreshDate() {
+  const now = wita()
+  if (today !== now) {
+    today = now
     if (page === 'beranda' && !homePicked) {
       month = calendarMonth(events)
       cursor = ''
     }
     if ($('#schedule')) refreshCal()
     if ($('#results')) updateResults()
+    refreshDialogDates()
   }
-}, 30000)
+}
+setInterval(refreshDate, 30000)
+window.addEventListener('pageshow', refreshDate)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshDate()
+})
 draw()

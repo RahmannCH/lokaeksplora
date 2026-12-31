@@ -17,6 +17,7 @@ npm run test:unit
 npm run build
 npm run test
 npm run test:visual
+npm run test:catalog
 npm run dev
 ```
 
@@ -24,9 +25,11 @@ Buka http://127.0.0.1:4173 dan http://127.0.0.1:4173/admin. Pilih kunci peran se
 
 Untuk meninjau build publik saja, jalankan `python -m http.server 8080 --bind 127.0.0.1 --directory dist` setelah build. Vercel menggunakan dist dan endpoint baca api/portal.js. Server uji, panel lokal dan SQL tidak masuk dist. Pratinjau masih noindex.
 
-[Audit 05](docs/audit_v5_2026-12-31_portal-dan-panel.md) dan [alur serta sumber data](docs/revisi_v5_2026-12-31_alur-dan-data.md) memuat hasil terbaru. Server lokal memuat skema v2 lalu v3 pada basis data kosong. Jangan menerapkannya langsung ke instance aktif.
+[Audit 06](docs/audit_v6_2026-12-31_peralihan-hari.md) dan [revisi 06](docs/revisi_v6_2026-12-31_pencarian-dan-pemulihan.md) mencatat hasil perbaikan sesudah [audit 05](docs/audit_v5_2026-12-31_portal-dan-panel.md). Baca juga [alur dan sumber data](docs/revisi_v5_2026-12-31_alur-dan-data.md). Server lokal memuat skema v2 lalu v3 pada basis data kosong. Jangan menerapkannya langsung ke instance aktif.
 
 Tes visual menggunakan axe-core lokal. Untuk mengulang dengan ukuran acak yang sama, gunakan `npm run test:visual -- --seed 31`. Tambahkan `--screenshots ../render-loka-31` setelah angka untuk menyimpan 48 gambar di direktori baru di luar repo. Tes biasa menyimpan bukti pilihan di `test-results/visual/`.
+
+`npm run test:catalog` memeriksa pencarian setiap tanggal, relasi semua program dan tautan detail agenda. Uji ini memerlukan hasil build terbaru dan berjalan lebih lama karena mengulangi rangkaian dari empat zona waktu. Tanggal di pengujian memakai simulasi agar hasilnya bisa diulang.
 
 ## Isi dan pemeliharaan
 

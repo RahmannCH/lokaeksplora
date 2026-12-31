@@ -115,10 +115,23 @@ def check_search(page, url):
     quick.press('Enter')
     expect(quick).to_be_focused()
     expect(page.locator('#hitCount')).to_have_text('Tidak ada hasil')
-    page.keyboard.press('Escape')
+    action(page, 'close').click()
+    expect(page.locator('dialog')).not_to_be_visible()
 
 
 def check_links(page, url):
+    action(page, 'search').click()
+    page.locator('#quick').fill('7 Jan')
+    expect(page.locator('#hits button')).to_have_count(2)
+    page.locator('#quick').press('Enter')
+    expect(page.locator('#modalTitle')).to_have_text('OPREC Gelombang 1')
+    action(page, 'back').click()
+    page.locator('#quick').fill('27 September')
+    expect(page.locator('#hits button')).to_have_count(1)
+    page.locator('#quick').press('Enter')
+    expect(page).to_have_url(url + '#agenda?tanggal=2027-09-27')
+    expect(page.locator('#scheduleLabel')).to_have_text('27 September')
+    expect(page.locator('.event-list')).to_contain_text('Tidak ada agenda')
     for path, title in [
         ('program/01', 'Program tidak tersedia'),
         ('agenda/1e0', 'Agenda tidak tersedia'),

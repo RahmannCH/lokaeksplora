@@ -27,20 +27,35 @@
     <a href="#main" class="skip">Langsung ke isi</a>
     <header id="header"></header>
     <div id="load-status" role="status" class="wrap section" hidden>Memuat agenda dan program HIMAKOM…</div>
-    <template id="panorama"
-      ><img class="panorama" width="2172" height="724" alt="" src="assets/eksplora.webp" fetchpriority="high"
-    /></template>
+    <template id="panorama">
+      <img
+        class="panorama"
+        width="2172"
+        height="724"
+        alt=""
+        src="assets/eksplora.webp"
+        fetchpriority="high"
+      />
+    </template>
     <main tabindex="-1" id="main">
-      <div class="wrap section">
+      <div class="wrap section fallback">
         <h1>Loka Eksplora</h1>
         <p>HIMAKOM FMIPA ULM · Pratinjau 2027</p>
         <details open>
           <summary>Jadwal dan program dalam tampilan sederhana</summary>
           <p>Waktu mengikuti WITA. Opsi masih menunggu keputusan forum.</p>
-          <h2>Agenda 2027</h2>
-          <ul></ul>
-          <h2>Direktori program</h2>
-          <ol></ol>
+          <nav class="actions" aria-label="Pintasan tampilan sederhana">
+            <a class="txt" href="#simple-agenda">Lihat agenda</a>
+            <a class="txt" href="#simple-directory">Cari program</a>
+          </nav>
+          <section id="simple-agenda">
+            <h2>Agenda 2027</h2>
+            <ul></ul>
+          </section>
+          <section id="simple-directory">
+            <h2>Direktori program</h2>
+            <ol></ol>
+          </section>
         </details>
         <p>
           Hubungi <a href="mailto:lokaeksplora@gmail.com">lokaeksplora@gmail.com</a> untuk informasi lebih

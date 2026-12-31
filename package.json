@@ -6,6 +6,7 @@
     "validate": "node scripts/validate-data.mjs",
     "test:unit": "node --test tests/logic.test.mjs tests/backend.test.mjs tests/portal.test.mjs",
     "test:visual": "python tests/visual.py",
+    "test:catalog": "python tests/catalog.py",
     "predev": "npm run build",
     "dev": "node scripts/local.mjs",
     "build": "node scripts/build.mjs",
